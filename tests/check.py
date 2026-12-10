@@ -163,6 +163,16 @@ with tempfile.TemporaryDirectory() as tmp:
     men = app({"en-US": "am_michael", "es-ES": "em_alex", "it-IT": "am_puck"})
     assert [video.voice_for(men, l) for l in ("en-US", "es-ES", "fr-FR")] == ["am_michael", "em_alex", "ff_siwis"]
     assert refuses(lambda: video.voice_for(men, "it-IT"))
+    # no voice installed, or none for the language: a silent film. A voice asked for by name is never dropped
+    os.environ["ASO_VOICE_HOME"] = str(root / "nothing")
+    assert video.no_voice(app(), "en-US") and video.no_voice(app(), "mk-MK") and not video.no_voice(app("bf_emma"), "en-US")
+    (root / "nothing/venv/bin").mkdir(parents=True)
+    (root / "nothing/venv/bin/python").write_text("")
+    assert not video.no_voice(app(), "en-US") and video.no_voice(app(), "mk-MK")
+    del os.environ["ASO_VOICE_HOME"]
+    still = video.read_along("Се е тука .")
+    assert [w for w, _, _ in still["words"]] == ["Се", "е", "тука\u00a0."] and still["seconds"] > still["words"][-1][2]
+    assert "<audio" not in video.compose([still], ["a.png"], theme)[0] and video.end_card(app(devices=["android"]), "mk-MK") == "Google Play"
 
     # headlines go with their own captures, and text that is missing is never replaced by English
     inline = dict(slides=[{"name": "01", "raw": "01-today", "line1": "One", "line2": "two"}])

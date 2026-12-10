@@ -8,7 +8,7 @@ slides: the first one gives the headline and the phone next to it, the other two
   headline that does that, even if it is not the first slide.
 - Apple does not want prices, discounts, web addresses, awards you cannot prove or other platforms in them.
 - The store cuts the sides and the top off on some devices. Only the safe area is always whole, so look at that alone too:
-  `ffmpeg -i header.png -vf "crop=1646:661:1097:493" -y "$TMPDIR/safe.png"`, and for `search.png` `crop=2168:1030:836:765`.
+  `sips -c 661 1646 --cropOffset 493 1097 header.png --out "$TMPDIR/safe.png"`, and for `search.png` `-c 1030 2168 --cropOffset 765 836`.
 - They are optional, and only for the App Store. The user uploads them in App Store Connect, under Product Page Information, in the
   tabs Header and Search Results, and can see there how each device cuts them. They can be sent in without a new version of the app.
 

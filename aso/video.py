@@ -7,6 +7,8 @@ is said, the capture stands in a phone below. An end card with icon, name and st
 said, the phone swings in, and the part of the screen the line is about comes out of it, larger (`focus`).
 
 Kokoro speaks (aso/voice.py), HyperFrames renders. Both are local and free.
+Not installed, or a language Kokoro does not speak? Then it is a silent film: the words light up at reading speed, and
+macOS draws and saves it (aso/film.swift), so nothing has to be installed.
 
 Optional `video` section in aso.json:
     slides  slide numbers to use (default: the first four)
@@ -14,7 +16,7 @@ Optional `video` section in aso.json:
     name    app name for the end card; with `icon`, a path to the app icon
     music   a quiet bed under the voice
     voice   a Kokoro voice (default af_heart), or one per locale: {"en-US": "am_michael", "es-ES": "em_alex"};
-            other languages use the one in LANGUAGES
+            other languages use the one in LANGUAGES. false: always without a voice
     out     where the mp4 goes (default marketing/video/video.mp4); the ad is ad.mp4 in the same folder
 
 For `aso ad` a slide in `shots.slides` can have `focus`: [left, top, right, bottom], the part of its capture to
@@ -85,7 +87,7 @@ def language(locale):
     try:
         return LANGUAGES[locale.split("-")[0]]
     except KeyError:
-        sys.exit("aso cannot speak %s. It speaks: %s" % (locale, ", ".join(sorted(LANGUAGES))))
+        sys.exit("aso cannot speak %s. It speaks: %s. For a video without a voice, set video.voice to false" % (locale, ", ".join(sorted(LANGUAGES))))
 
 
 def spoken(headline, joined="and"):
@@ -120,6 +122,30 @@ def phone(cfg):
     return phones[0]
 
 
+def no_voice(cfg, locale):
+    """Why this video is a silent film, or None. A voice that was asked for by name is never left out."""
+    asked = cfg.get("video", "voice", default=None)
+    if asked is False:
+        return "video.voice is false"
+    if asked is None and locale.split("-")[0] not in LANGUAGES:
+        return "there is no voice for %s" % locale
+    if asked is None and not (voice_home() / "venv/bin/python").exists():
+        return "the voice is not installed. To add one, see guide/setup-video.md"
+
+
+def read_along(text):
+    """A clip without sound: when each word lights up for someone who reads along."""
+    words, t = [], 0.0
+    for w in text.split():
+        words.append([w, t, t + .14 + .05 * len(w)])
+        t = words[-1][2] + .04
+    return {"words": glued(words), "seconds": max(1.8, t + .4)}
+
+
+def voice_home():
+    return pathlib.Path(os.environ.get("ASO_VOICE_HOME", "~/.aso-voice")).expanduser()
+
+
 def voice_for(cfg, locale):
     """`video.voice`, unless it speaks another language: it would keep its accent."""
     letters, own = language(locale)[:2]
@@ -137,6 +163,8 @@ def voice_for(cfg, locale):
 def end_card(cfg, locale):
     """Where to get the app, in that language: Google Play if the pictures show an Android phone."""
     android = phone(cfg) == "android"
+    if locale.split("-")[0] not in LANGUAGES:
+        return "Google Play" if android else "App Store"
     return language(locale)[4 if android else 3]
 
 
@@ -218,7 +246,8 @@ def calm_scenes(clips, images, theme, icon, name, store):
             js.append('tl.from("#s%d img",{scale:.8,duration:.4,ease:"power3.out"},%.3f);' % (i, t))
             cls = "scene end clip"
         body.append('<div id="s%d" class="%s" data-start="%.3f" data-duration="%.3f">%s</div>' % (i, cls, t, length, inner))
-        body.append('<audio id="a%d" src="%s" data-start="%.3f" data-duration="%.3f"></audio>' % (i, clip["src"], at, clip["seconds"]))
+        if clip.get("src"):
+            body.append('<audio id="a%d" src="%s" data-start="%.3f" data-duration="%.3f"></audio>' % (i, clip["src"], at, clip["seconds"]))
         t += length
     return body, js, t
 
@@ -279,7 +308,8 @@ def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus):
             js.append('tl.to("#s%d .store",{scale:1.07,duration:.28,yoyo:true,repeat:1,ease:"sine.inOut"},%.3f);' % (n, t + 1.2))
             cls = "scene end clip"
         body.append('<div id="s%d" class="%s" data-start="%.3f" data-duration="%.3f">%s</div>' % (n, cls, t, length, inner))
-        body.append('<audio id="a%d" src="%s" data-start="%.3f" data-duration="%.3f"></audio>' % (n, clip["src"], at, clip["seconds"]))
+        if clip.get("src"):
+            body.append('<audio id="a%d" src="%s" data-start="%.3f" data-duration="%.3f"></audio>' % (n, clip["src"], at, clip["seconds"]))
         t += length
     return body, js, t
 
@@ -306,7 +336,7 @@ def compose(clips, images, theme, icon=None, name=None, music=None, store="On th
 
 def tools(voice):
     """The voice environment and HyperFrames live outside this repo. $ASO_VOICE_HOME and $HYPERFRAMES move them."""
-    home = pathlib.Path(os.environ.get("ASO_VOICE_HOME", "~/.aso-voice")).expanduser()
+    home = voice_home()
     hyper = os.path.expanduser(os.environ.get("HYPERFRAMES", str(home / "node_modules/.bin/hyperframes")))
     for what, path in (("voice environment", home / "venv/bin/python"), ("HyperFrames", pathlib.Path(hyper))):
         if not path.exists():
@@ -381,12 +411,61 @@ def listen(lines, wavs, locale):
     print(ask if odd else "macOS heard every line as written. " + ask)
 
 
+def speak(home, assets, voice, lines):
+    """Kokoro reads the lines: one clip each, with when every word is said."""
+    env = dict(os.environ, HF_HOME=str(home / "hf"), HF_HUB_CACHE=str(home / "hf/hub"), HF_HUB_OFFLINE="1", PYTHONWARNINGS="ignore")
+    done = subprocess.run([str(home / "venv/bin/python"), str(pathlib.Path(__file__).with_name("voice.py")), str(assets), voice],
+                          input=json.dumps(lines), universal_newlines=True, env=env)
+    if done.returncode:
+        sys.exit("Kokoro could not speak, its message is above")
+    clips = json.loads((assets / "voice.json").read_text())
+    for c in clips:
+        c.update(src="assets/" + pathlib.Path(c["wav"]).name, words=glued(c["words"]))
+    return clips
+
+
+def hyperframes(hyper, tmp):
+    # its own Chrome stays: the installed one hangs
+    env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", HYPERFRAMES_NO_UPDATE_CHECK="1")
+    done = subprocess.run([hyper, "render", str(tmp), "-o", str(tmp / "raw.mp4"), "-q", "delivery", "-w", "4",
+                           "--no-best-effort"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    if done.returncode:     # it logs hundreds of lines, so only the end, and only when it fails
+        sys.exit("HyperFrames failed:\n" + done.stdout[-2000:])
+    if "shortened to the media length" in done.stdout:
+        print("WARNING: the music is shorter than the video, so it stops early")
+
+
+def film(tmp, seconds, music):
+    """The silent film, with only what macOS has."""
+    try:
+        done = subprocess.run(["swift", "-suppress-warnings", str(pathlib.Path(__file__).with_name("film.swift")), str(tmp / "index.html"),
+                               "%.3f" % seconds, str(tmp / "raw.mp4")] + ([str(music)] if music else []),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+    except OSError:
+        sys.exit("macOS needs its command line tools for this. Run: xcode-select --install")
+    if done.returncode:
+        sys.exit("macOS could not make the video:\n" + done.stderr[-2000:])
+    print(done.stdout, end="")
+
+
+def louder(raw, part):
+    done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "copy", "-af",
+                           "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
+                           "-movflags", "+faststart", str(part)])
+    if done.returncode:
+        sys.exit("ffmpeg could not finish the video, its message is above")
+
+
 def run(cfg, args, ad=False):
     base = cfg.base_locale
     args = list(args)
     locale = args.pop(0) if args and re.match(r"[A-Za-z]{2,3}(-\w+)*$", args[0]) else base
     numbers = args
-    voice, joined = voice_for(cfg, locale), language(locale)[2]
+    quiet = no_voice(cfg, locale)
+    if quiet and locale in (cfg.get("shots", "rtl", default=None) or []):
+        sys.exit("aso video cannot write from right to left yet")
+    voice = None if quiet else voice_for(cfg, locale)
+    joined = LANGUAGES.get(locale.split("-")[0], (None, None, "&"))[2]
     every, theme = slides(cfg, locale)
     if not shots.is_hex(theme["accent"]):
         sys.exit("aso video needs the accent colour as hex, e.g. #FFD27A, not %s" % theme["accent"])
@@ -409,7 +488,8 @@ def run(cfg, args, ad=False):
         sys.exit("missing: " + ", ".join(missing))
     rawstore.check_turn([c for _, c in chosen], sideways(cfg))
     sizes = [rawstore.size(pathlib.Path(c)) or (0, 0) for _, c in chosen]
-    home, hyper = tools(voice)      # last, so nobody downloads a voice for a video that cannot be made yet
+    if not quiet:
+        home, hyper = tools(voice)  # last, so nobody downloads a voice for a video that cannot be made yet
     store = end_card(cfg, locale)
     lines = [spoken(hook, joined)] * bool(hook) + [spoken(h, joined) for h, _ in chosen] + (["%s %s" % (spoken(name, joined), spoken(store))] if icon else [])
     out = cfg.path_for("video", "out", default="marketing/video/video.mp4")
@@ -422,14 +502,7 @@ def run(cfg, args, ad=False):
         tmp = pathlib.Path(tmp)
         assets = tmp / "assets"
         assets.mkdir()
-        env = dict(os.environ, HF_HOME=str(home / "hf"), HF_HUB_CACHE=str(home / "hf/hub"), HF_HUB_OFFLINE="1", PYTHONWARNINGS="ignore")
-        done = subprocess.run([str(home / "venv/bin/python"), str(pathlib.Path(__file__).with_name("voice.py")), str(assets), voice],
-                              input=json.dumps(lines), universal_newlines=True, env=env)
-        if done.returncode:
-            sys.exit("Kokoro could not speak, its message is above")
-        clips = json.loads((assets / "voice.json").read_text())
-        for c in clips:
-            c.update(src="assets/" + pathlib.Path(c["wav"]).name, words=glued(c["words"]))
+        clips = [read_along(line) for line in lines] if quiet else speak(home, assets, voice, lines)
 
         def asset(path, stem):
             return "assets/" + pathlib.Path(shutil.copy(str(path), str(assets / (stem + pathlib.Path(path).suffix)))).name
@@ -438,27 +511,25 @@ def run(cfg, args, ad=False):
                                 icon=icon and asset(icon, "icon"), name=name, music=music and asset(music, "music"), store=store, wide=sideways(cfg),
                                 ad=ad, hook=bool(hook), focus={i: (box, high / float(w)) for i, (box, (w, high)) in enumerate(zip(boxes, sizes)) if box and w})
         (tmp / "index.html").write_text(page, encoding="utf-8")
-        # its own Chrome stays: the installed one hangs
-        env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", HYPERFRAMES_NO_UPDATE_CHECK="1")
         print("rendering, this takes a minute or two ...", flush=True)
-        done = subprocess.run([hyper, "render", str(tmp), "-o", str(tmp / "raw.mp4"), "-q", "delivery", "-w", "4",
-                               "--no-best-effort"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
-        if done.returncode:     # it logs hundreds of lines, so only the end, and only when it fails
-            sys.exit("HyperFrames failed:\n" + done.stdout[-2000:])
-        if "shortened to the media length" in done.stdout:
-            print("WARNING: the music is shorter than the video, so it stops early")
+        if quiet:
+            film(tmp, seconds, music)
+        else:
+            hyperframes(hyper, tmp)
         out.parent.mkdir(parents=True, exist_ok=True)
         part = out.with_name("part-" + out.name)        # an interrupted run must not cost the last good video
         try:
-            done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "raw.mp4"), "-c:v", "copy", "-af",
-                                   "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
-                                   "-movflags", "+faststart", str(part)])
-            if done.returncode:
-                sys.exit("ffmpeg could not finish the video, its message is above")
+            if quiet:
+                shutil.copy(str(tmp / "raw.mp4"), str(part))
+            else:
+                louder(tmp / "raw.mp4", part)
             os.replace(str(part), str(out))
         finally:
             part.unlink(missing_ok=True)
         for line in lines:
             print("  " + line)
         print("wrote %s (%.1fs)" % (out, seconds), flush=True)
-        listen(lines, [c["wav"] for c in clips], locale)
+        if quiet:
+            print("It has no voice: %s." % quiet)
+        else:
+            listen(lines, [c["wav"] for c in clips], locale)

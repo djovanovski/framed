@@ -179,7 +179,7 @@ Type this in Claude Code:
 /plugin install framed --marketplace djovanovski/framed
 ```
 
-You do this once, and it works in every project. Pictures work right away. For the video it asks before it downloads the voice.
+You do this once, and it works in every project. Pictures and videos work right away. Only the voice is an extra: 1.3 GB, once, and it asks first.
 
 Only want it in one app? Put it inside that app's folder instead:
 
@@ -212,12 +212,13 @@ It shows you the screens and the lines first. After your yes, the pictures land 
 |---|---|
 | Pictures | a Mac, Python 3.9 or newer, Google Chrome |
 | Screenshots it takes itself | Xcode, or Android Studio for Android |
-| The video | a Mac with Apple silicon, Node 22 or newer, `ffmpeg`, `uv`, and about 1.3 GB for the voice and the video maker. It asks before it downloads anything. |
+| A video without a voice | Apple's free command line tools. They are there if you have Xcode. |
+| A video with a voice | a Mac with Apple silicon, Node 22 or newer, `ffmpeg`, `uv`, and about 1.3 GB for the voice and the video maker. It asks before it downloads anything. |
 | A check of the voice | macOS 26, Xcode 26 or its command line tools, and Apple's speech model for the language. English is about 150 MB to download. |
 
 ## What it can't do yet
 
-- **Speak every language.** No German, Japanese or Chinese voice yet. The pictures can be in any language.
+- **Speak every language.** No German, Japanese or Chinese voice yet. The pictures can be in any language, and so can a video without a voice, if it is written from left to right.
 - **Hear every mistake.** The check compares text. A word said wrong but spelled right gets through, and a made-up app name can fool it. Listen once before you post.
 - **Join up landscape or right-to-left pictures.** `aso panorama` is for portrait apps in left-to-right languages.
 
@@ -257,6 +258,9 @@ Yes. Say it, and it makes the pictures again in seconds, and the video in a minu
 
 **How many tokens does it use?**
 In our test, an ad from four screenshots filled about 70,000 tokens of Claude's context by the end. Half of that is Claude Code itself, before Framed starts. At Anthropic's API prices that was less than one dollar with Opus. On a Claude plan it counts towards your normal limits. A big project, more plugins or more changes use more. Making the pictures, the video and the voice uses no tokens, that happens on your Mac.
+
+**Do I have to install the voice?**
+No. Without it you get the same video, silent or with your own music, and the words light up for people to read along.
 
 **What if Apple changes the sizes?**
 Update Framed. Can't wait for that? Tell your agent: it reads the new size on Apple's page, puts it in your settings, and everything grows with it.

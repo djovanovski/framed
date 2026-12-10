@@ -1,4 +1,6 @@
-# Set up video
+# Set up the voice
+
+Only for a video with a voice. Without one nothing has to be installed.
 
 Once per Mac, about 1.3 GB, Apple silicon only. Needs Node 22+, `ffmpeg` and `uv` (`brew install node ffmpeg uv`).
 `REPO` is the real path of the folder that holds `SKILL.md`: what `cd <that folder> && pwd -P` prints.

@@ -42,7 +42,7 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
 ## 1. Check the Mac
 
 Pictures need macOS, Python 3.9 or newer and Google Chrome (`$CHROME` points at another copy).
-`aso snap` needs Xcode, or Android Studio for Android. Set up the video part only if the user wants a video.
+`aso snap` needs Xcode, or Android Studio for Android. A video needs nothing more; only its voice has to be installed, if the user wants one.
 Chrome crashes inside an agent's sandbox, so if yours has one, ask to run the commands outside it.
 
 ## 2. Learn the app

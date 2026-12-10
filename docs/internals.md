@@ -26,6 +26,7 @@ aso/panorama.py         the same slides as one long picture that runs across the
 aso/chrome.py           HTML page -> PNG, with headless Chrome
 aso/video.py            headlines, captures and colours -> voiced mp4
 aso/voice.py            Kokoro speech and the time of each word; runs in its own Python 3.12
+aso/film.swift          the video without a voice: WebKit draws the same page, AVFoundation saves it; `--sheet` shows its frames
 aso/ear.swift           lets macOS write down what it hears in the finished voice
 voice-requirements.txt  the Python packages of the voice, with fixed versions
 assets/                 pictures of the README; their sources are in assets/src
@@ -85,7 +86,8 @@ The sizes are in `DEVICES` and `LANDSCAPE` in `aso/shots.py` and in `KINDS` in `
 own colours. For a sideways app it stays vertical, with the phone lying down.
 `compose()` writes the page, with the scenes of `calm_scenes()` for `aso video` or `ad_scenes()` for `aso ad`. `popped()` works out where the part
 in `focus` sits on the phone, and how large it can get.
-Everything runs on the Mac: Kokoro speaks, HyperFrames renders, ffmpeg sets the loudness. The page loads GSAP
+Everything runs on the Mac: Kokoro speaks, HyperFrames renders, ffmpeg sets the loudness. Without the voice, `aso/film.swift` makes
+the video alone. The page loads GSAP
 from jsDelivr, so rendering needs the internet.
 
 Kokoro gives the time of each word only for English. For Spanish, French, Italian, Portuguese and Hindi,

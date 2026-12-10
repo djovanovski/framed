@@ -1,16 +1,18 @@
 # The video and the ad
 
-## Is it set up?
+## With or without a voice
 
-Already done if `sh -c 'ls -d ~/.aso-voice/venv/bin/python ~/.aso-voice/node_modules/.bin/hyperframes ~/.aso-voice/hf/hub/*/snapshots/*/voices/af_heart.pt ~/.cache/hyperframes/chrome/chrome-headless-shell/* 2>/dev/null; true'`
-finds all four. If not, read `setup-video.md` in this folder, check with
-`which node ffmpeg uv; true` what else is missing, and ask in two to four short sentences, like this:
+A video works right away, with nothing to install: without a voice, the words light up at reading speed, in any language that is written from left
+to right. The voice is an extra, once about 1.3 GB, for English, Spanish, French, Italian, Portuguese and Hindi.
 
-> For the video I need to install a free voice and a video maker, plus ffmpeg. It is about 1.3 GB, once, and it all stays on your Mac.
-> The voice will speak English. Is it all right to install this, and do you want the calm video or the ad?
+The voice is there if `sh -c 'ls -d ~/.aso-voice/venv/bin/python ~/.aso-voice/node_modules/.bin/hyperframes ~/.aso-voice/hf/hub/*/snapshots/*/voices/af_heart.pt ~/.cache/hyperframes/chrome/chrome-headless-shell/* 2>/dev/null; true'`
+finds all four. If not, do not stop and do not ask them to install anything. Make the video without it, and say so in one sentence when you show the
+lines, for example: "It will have no voice. If you want one, that is a 1.3 GB download, once." Only if they ask for a voice, read
+`setup-video.md` in this folder first, say what is missing and how large it is, and wait for their yes.
 
-Name only what is missing, and leave out a question they already answered. If the app's language has no voice (see `voice.md`), say so here: the
-video would be in English, with English screenshots. Keep folder names, versions and commands for when they ask.
+- `ASO` leaves the voice out by itself when it is not installed or does not speak the language. `"voice": false` in `video` always leaves it out.
+- No voice for the app's language (see `voice.md`)? Keep the video in that language, without a voice. Do not switch to English unless they want that.
+- Without a voice, `video.music` is the only sound. Suggest it, but only a file the user has the rights to.
 
 ## Calm video or ad
 
@@ -24,7 +26,7 @@ wants, or make both; they are different files. If they only say "a video", make 
   each from 0 to 1. It pops out of the phone, larger, while the line is read. Look at the capture and take one whole
   card, chart or group of buttons, with a little space around it and nothing cut through. Wide and low gets largest, but a whole card comes first.
   Cut it out and look before you render, for example for [0.04, 0.18, 0.96, 0.42]:
-  `ffmpeg -i marketing/raw/home.png -vf "crop=iw*(0.96-0.04):ih*(0.42-0.18):iw*0.04:ih*0.18" -frames:v 1 -y "$TMPDIR/focus.png"`.
+  `sips -c 688 1214 --cropOffset 516 53 marketing/raw/home.png --out "$TMPDIR/focus.png"`: height, width, top and left in pixels, here of a capture of 1320x2868.
 - `video.hook`, only for `ASO ad`: the opening line, read aloud over big letters before the first slide. See "An ad that sells" below.
   It is for the base language; for more, write `{"en-US": "...", "es-ES": "..."}`.
 - `video.name` and `video.icon` (path to the icon PNG, from the project folder) add an end card that says "On the App
@@ -36,7 +38,7 @@ wants, or make both; they are different files. If they only say "a video", make 
   language: `{"en-US": "am_michael", "es-ES": "em_alex"}`. Without it a woman speaks.
 
 If the user names a voice or says "a man's voice", set `video.voice` and go on (a man in English: `am_michael`). When you show the lines,
-say in one sentence which voice it will be and that they can have another one or hear samples. Do not make them choose.
+say in one sentence which voice it will be (or that there is none) and that they can have another one or hear samples. Do not make them choose.
 Any other voice, samples or a language: read `voice.md` in this folder first.
 
 ## An ad that sells
@@ -55,7 +57,9 @@ Show the hook and the parts you picked together with the headlines, before the u
 ## Look and listen
 
 For the ad, check that every `focus` shows a whole part of the screen. For each video you made, look at
-`ffmpeg -i marketing/video/video.mp4 -vf "fps=2,scale=200:-1,tile=10x5" -frames:v 1 -y "$TMPDIR/check.png"` (the ad is `ad.mp4`). You cannot hear it, but macOS 26 can: at the end
+`swift -suppress-warnings REPO/aso/film.swift --sheet marketing/video/video.mp4 "$TMPDIR/check.png"`, two pictures for each second (the ad is `ad.mp4`, `REPO` is the folder that holds `SKILL.md`).
+
+With a voice: you cannot hear it, but macOS 26 can. At the end
 the command prints `CHECK THE VOICE` for each line that it heard differently, or says why the voice was not checked. Tell the
 user which lines, as a question and not as an error: it only compares text. Some are fine ("nights" heard as "Knights", "why" as "Y", a
 made-up app name), and a word said wrongly but spelled the same gets through. So always ask the user to listen.
