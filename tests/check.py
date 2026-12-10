@@ -368,13 +368,14 @@ for s, shapes in ((shots._merged({}), (2622 / 1206., 1334 / 750.)), (shots.for_d
         if kind == "b":
             corner = panorama.CIRCLE["b"]["y"] * ch - (ch * (1 - panorama.HEAD_TOP) - text) - .2 * ty["h1"]
             assert math.hypot(corner, panorama.HEAD_WIDTH["b"] * cw / 2) <= r + 6, (s["canvas"], sub)
-# the wide App Store pictures: both phones beside it stay out of the safe area, headline and first phone stand in it
+# the wide pictures: both phones beside it stay out of the safe area, headline and first phone stand in it
 for kind, ((cw, ch), (x, y, w, h)) in banners.KINDS.items():
-    assert (2 * x + w, 2 * y + h) in ((cw, ch), (cw, ch + 1), (cw, ch + 2))      # Apple's safe areas sit in the middle
+    assert banners.KINDS["feature"][0] == (1024, 500) and (2 * x + w, 2 * y + h) in ((cw, ch), (cw, ch + 1), (cw, ch + 2))      # Apple's safe areas sit in the middle
     for tall in (2868 / 1320., 2752 / 2064., 1320 / 2868.):
         page = banners.build_html(shots.for_device(shots._merged({}), "iphone"), "en-US", kind, "A <b>", "B", [("a.png", tall), ("b.png", tall), ("c.png", tall)])
         left, right, first = [(int(a), int(b)) for a, b in re.findall(r'class="phone" style="left:(-?\d+)px;top:-?\d+px;width:(\d+)px', page)]
         assert left[0] + left[1] < x and right[0] > x + w and x <= first[0] and first[0] + first[1] <= x + w + 1 and "&lt;b&gt;" in page, (kind, tall)
+        assert ('padding:0px' in page) == (kind == "feature")        # Google advises against phones, so no frame there
 
 # a store that changes its sizes: shots.sizes, and everything grows with the picture
 plain, twice = shots.for_device(shots._merged({}), "ipad"), shots.for_device(shots._merged({"sizes": {"ipad": [4128, 5504]}}), "ipad")

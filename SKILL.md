@@ -1,12 +1,12 @@
 ---
 name: framed
-description: Make App Store and Google Play screenshots and a short voiced promo video for an iPhone, iPad or Android app, from the Simulator, an Android device or existing screenshots. Use when the user asks for App Store screenshots, store pictures, an App Store header or search results picture, a promo video, an app video with a voice, or asks for Framed. Runs on the user's own Mac with a free local voice (Kokoro); no API key needed.
+description: Make App Store and Google Play screenshots and a short voiced promo video for an iPhone, iPad or Android app, from the Simulator, an Android device or existing screenshots. Use when the user asks for App Store screenshots, store pictures, an App Store header or search results picture, a Google Play feature graphic or banner, a promo video, an app video with a voice, or asks for Framed. Runs on the user's own Mac with a free local voice (Kokoro); no API key needed.
 ---
 
 # Framed: store pictures and a voiced video
 
 `aso` turns raw screenshots plus one short headline each into store pictures (iPhone
-1320x2868, iPad 2064x2752, iPhone Duo 2853x2007, Android 1080x1920), the two wide App Store pictures (header and search results) and a vertical video (1080x1920) that reads the headlines aloud. You write the settings,
+1320x2868, iPad 2064x2752, iPhone Duo 2853x2007, Android 1080x1920), the wide store pictures (App Store header and search results, Google Play feature graphic) and a vertical video (1080x1920) that reads the headlines aloud. You write the settings,
 the commands do the rendering.
 
 Below, `ASO` means `bin/aso` in the folder that holds this file. Use its full path and run it
@@ -18,7 +18,7 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
 |---|---|
 | Store pictures, iPhone Duo, an app that runs sideways, upload help | `guide/pictures.md` |
 | A video or an ad | `guide/video.md` |
-| The App Store header or search picture | `guide/banners.md` |
+| The App Store header or search picture, the Google Play feature graphic | `guide/banners.md` |
 | Open the app and take screenshots | `guide/capture.md` |
 | Another language | `guide/languages.md` |
 
@@ -113,7 +113,7 @@ Then show the preview with the headlines, and wait for a yes before the final se
 ASO shots preview    # a quick look at all of them, the same for every command below
 ASO shots            # pictures, into marketing/screenshots/en-US
 ASO panorama         # joined-up pictures, into marketing/screenshots-panorama/en-US
-ASO banners          # header.png and search.png, into marketing/screenshots-banners/en-US
+ASO banners          # header.png and search.png, for Android feature.png, into marketing/screenshots-banners/en-US
 ASO video            # the calm one, marketing/video/video.mp4
 ASO ad               # the ad, marketing/video/ad.mp4
 ASO video 1 3 5      # only those slides, the same for ASO ad

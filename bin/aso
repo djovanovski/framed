@@ -6,7 +6,7 @@
     aso shots [locales...]        render store pictures from the raw captures
     aso panorama [locales...]     the same slides as one long picture that runs across them
     aso banners [locale] [slides...]
-                                  the wide App Store header and the search picture
+                                  the wide App Store header and search picture, and the Google Play feature graphic
     aso video [locale] [slides...]
                                   voiced video from the headlines, e.g. aso video es-ES 1 2 5
     aso ad [locale] [slides...]   the same as a video ad: opening question, jumping words, zooms
@@ -74,7 +74,7 @@ def cmd_banners(cfg, args):
     out = cfg.path_for("shots", "out", default="marketing/screenshots")
     if "preview" in args:
         args.remove("preview")
-        preview.drawn(cfg, "banners", lambda c, tmp: banners.run(c, args, rawstore.resolve(c), tmp))
+        preview.drawn(cfg, "banners", lambda c, tmp: banners.run(c, args, rawstore.resolve(c), tmp), every=True)
         return 0
     banners.run(cfg, args, rawstore.resolve(cfg), out.with_name(out.name + "-banners"))
     return 0

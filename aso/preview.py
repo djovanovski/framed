@@ -35,11 +35,12 @@ def show(cfg, name, pictures, gap=28):
     print("preview:", out)
 
 
-def drawn(cfg, name, draw, gap=28):
-    """Let a command draw into a temporary folder, for the first device only, and show that."""
+def drawn(cfg, name, draw, gap=28, every=False):
+    """Let a command draw into a temporary folder, for the first device only unless `every`, and show that."""
     small = copy.copy(cfg)
     small.data = copy.deepcopy(cfg.data)
-    small.data["shots"]["devices"] = shots.devices(cfg)[:1]
+    if not every:
+        small.data["shots"]["devices"] = shots.devices(cfg)[:1]
     with tempfile.TemporaryDirectory() as tmp:
         draw(small, pathlib.Path(tmp))
         show(cfg, name, sorted(pathlib.Path(tmp).rglob("*.png")), gap)

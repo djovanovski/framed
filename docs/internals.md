@@ -44,7 +44,7 @@ aso snap de-DE/home            # the same screen in another language
 aso snap home android          # from the running emulator or the connected phone
 aso shots [locales]            # store pictures, for every device in shots.devices
 aso panorama [locales]         # the joined-up ones, into <shots.out>-panorama
-aso banners [locale] [slides]  # header.png and search.png for the App Store, into <shots.out>-banners
+aso banners [locale] [slides]  # header.png and search.png for the App Store, feature.png for Google Play, into <shots.out>-banners
 aso video [locale] [slides]    # the calm video of those slides; without any: video.slides, or the first four
 aso ad [locale] [slides]       # the ad, from the same slides plus video.hook and the focus of each slide
 ```
@@ -65,10 +65,10 @@ picture widths, so both sides of a cut show the same thing. `place()` in `aso/pa
 phone can be: whole, so the app's tab bar shows, and clear of the headline and the circle. It is for
 upright apps in left-to-right languages. `LOOKS` has the two looks; `hills()` draws one hill as wide as all pictures together.
 
-## Header and search picture
+## The wide pictures
 
-`aso/banners.py`. `KINDS` has Apple's sizes and safe areas, with the page they come from. Headline and first phone stand in the safe
-area, the other two outside it.
+`aso/banners.py`. `KINDS` has the sizes and safe areas, with the pages they come from; Google gives no safe area, so that one is our own. Headline and first phone stand in the safe
+area, the other two outside it. `feature` has only the screens, no phones: Google advises against devices in it.
 
 ## iPhone Duo
 

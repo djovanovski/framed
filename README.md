@@ -159,7 +159,7 @@ Use plain screenshots, as PNG files: only the app's screen, without a headline o
 
 It also looks in your project for something that is yours. The demo app has a moon, so the moon grows as you swipe. Yours gets something from your own app.
 
-## Header and search picture
+## The wide pictures
 
 Since iOS 27, an App Store page can have a wide picture on top, and your app can have one in the search results. `/framed:banners` makes both.
 
@@ -174,6 +174,8 @@ Since iOS 27, an App Store page can have a wide picture on top, and your app can
 </p>
 
 The store cuts these differently on each device. The headline and the top of the middle phone are in the part Apple says is always visible.
+
+For Android, the same command makes the **Google Play feature graphic**, 1024 × 500. Google Play doesn't publish an app without one. It shows your screens without a phone around them, because that is what Google advises.
 
 ## It stops and asks
 
@@ -248,7 +250,7 @@ It is a few small commands, and you can run them yourself: clone this repo and u
 | `aso snap home android` | the same, from Android |
 | `aso shots` | makes the store pictures |
 | `aso panorama` | makes the joined-up ones, in their own folder |
-| `aso banners` | makes the App Store header and the search picture |
+| `aso banners` | makes the App Store header and search picture, and the Google Play feature graphic |
 | `aso video 1 3 5` | makes the calm video from slides 1, 3 and 5 |
 | `aso video es-ES` | makes it in Spanish, from your Spanish headlines |
 | `aso ad` | makes the ad, with the opening question and the zooms |
