@@ -1,0 +1,274 @@
+<p align="center">
+  <img src="assets/logo.png" width="128" alt="Framed logo: a black cat climbing out of a picture frame">
+</p>
+
+<h1 align="center">Framed</h1>
+
+<p align="center">
+  <strong>Store pictures, and a video that talks, from the app you already have.</strong><br>
+  A free skill for Claude Code. It works on your Mac.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/price-%240-0b0b0e?style=flat-square" alt="Price: $0">
+  <img src="https://img.shields.io/badge/API%20keys-0-0b0b0e?style=flat-square" alt="API keys: 0">
+  <img src="https://img.shields.io/badge/pictures-iPhone%20%C2%B7%20iPhone%20Duo%20%C2%B7%20iPad%20%C2%B7%20Android-0b0b0e?style=flat-square" alt="Pictures: iPhone, iPhone Duo, iPad, Android">
+  <img src="https://img.shields.io/badge/voice-6%20languages-0b0b0e?style=flat-square" alt="Voice: 6 languages">
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero.png">
+    <img src="assets/hero.webp" width="880" alt="Plain screenshots in, App Store pictures out. Five plain app screenshots are dragged into a frame and spin around the Framed cat until it says 100%. Then five finished pictures jump out, each with a headline above a phone.">
+  </picture>
+</p>
+
+<p align="center">
+  <strong>10 pictures in 9 seconds &middot; a video that talks in 27</strong><br>
+  <strong>0 API keys &middot; $0</strong><br>
+  <sub>Measured on a MacBook Pro with an M1 Max. <a href="#numbers">Details</a>.</sub>
+</p>
+
+You built the app. Now the store wants ten pictures, and you would rather fix bugs.
+
+Framed opens your app, takes the screenshots, writes one short line for each, and turns them into store pictures. Then it makes a short video that says them out loud.
+
+It is not allowed to make things up. Every line has to be true in your code or your store text. No invented numbers, no ratings you don't have.
+
+> [!NOTE]
+> **The baby app on this page belongs to the creator of Framed and is shown only for demo purposes. Your app goes there.** Framed uses your own screens, your colours, your icon and your app's name. Claude writes the headlines, the opening question and what the voice says, from what your app really does. You read it all first and say yes, or change it.
+
+## Hear it
+
+There are two kinds of video. Click one to play it with sound.
+
+<p align="center">
+  <a href="assets/video.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/video.png">
+    <img src="assets/video.webp" width="360" alt="The calm video. The headline lights up word by word above a phone that stands still and shows the app. It ends on the app's icon, name and store.">
+  </picture></a>
+  &nbsp;&nbsp;
+  <a href="assets/ad.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/ad.png">
+    <img src="assets/ad.webp" width="360" alt="The ad. It opens with a question in big letters. Then the words jump in as they are spoken, the phone swings in, and the part of the screen they are about pops out of it, larger. It ends on the app's icon and name above three phones.">
+  </picture></a>
+</p>
+
+| | Calm | Ad |
+|---|---|---|
+| In Claude Code | `/framed:video` | `/framed:ad` |
+| Starts with | your first screen | a question your user would nod at |
+| The words | light up as they are read | jump in as they are read |
+| The phone | stands still | swings in, and the part that matters pops out |
+| Good for | your website, or to show what the app does | TikTok, Reels and other places where people scroll |
+
+Both are made from the same four plain screenshots of the demo app, with the commands in this repo. You can add a few words, for example `/framed:ad it is for tired parents`.
+
+The voice is [Kokoro](https://github.com/hexgrad/kokoro). It is free and it runs on your own Mac. It speaks English, Spanish, French, Italian, Portuguese (as in Brazil) and Hindi.
+
+### Pick a voice
+
+A woman reads your lines, unless you say something else:
+
+```
+/framed:ad with a man's voice
+```
+
+| | Woman | Man |
+|---|---|---|
+| English, American | Heart | Michael, Fenrir, Puck |
+| English, British | Emma | George |
+| Spanish | Dora | Alex |
+| French | Siwis | |
+| Italian | Sara | Nicola |
+| Portuguese (Brazil) | Dora | Alex |
+| Hindi | Alpha | Omega |
+
+Not sure? Say "let me hear the voices". It reads one of your own lines in each of them, and you pick. A new voice is a 0.5 MB download, and it asks first.
+
+When the video is done, your Mac listens to it, writes down what it hears, and shows you where that is not what you wrote.
+
+## Numbers
+
+<p align="center">
+  <img src="assets/numbers.png" width="880" alt="Store pictures in seconds, on a MacBook Pro with an M1 Max. 10 pictures for iPhone: 9 seconds. 10 joined-up pictures for iPhone: 9 seconds. 30 pictures for iPhone, iPad and Android: 31 seconds. 1 calm video with a voice, 16 seconds long: 27 seconds. 1 ad with a voice, 19 seconds long: 33 seconds.">
+</p>
+
+That is the drawing, the middle of three runs. Your agent also has to read the app, take the screenshots and write the lines, and then it waits for your yes.
+
+<p align="center">
+  <img src="assets/voice.png" width="880" alt="It checks its own voice. 40 headlines from five real apps: the voice read them, the Mac wrote down what it heard. 99% of the words came back right, 221 of 224. The other three: calm came back as comp, and as in, nights as Knights. 37 lines had every word right, 3 lines had one word off.">
+</p>
+
+Lines like those three are what it shows you at the end of a video. You listen, and you decide.
+
+## How it works
+
+<p align="center">
+  <img src="assets/how.png" width="880" alt="Five steps. You have the last word. Looks: reads your app, so every word is true. Captures: takes the screenshots, or uses yours. Writes: one short line each, you say yes or no. Frames: iPhone, iPad and Android, in your colours. Speaks: a free voice reads the lines in a video. It never uploads or posts anything. You do that.">
+</p>
+
+## Where the screenshots come from
+
+**Straight from your app.** Open your agent in the app's project folder. It builds the app, starts it in the Simulator or the Android emulator, goes to the screens you want and saves each one, with a clean status bar at 9:41. Want certain screens? Name them. If you don't, it suggests a few and asks. If your agent can't tap in the Simulator, you open the screen and it saves it. Changed the design? Ask again and you get new pictures.
+
+**From a folder you already have.** Open your agent in the folder where your screenshots are. No code needed. It copies them and leaves yours alone. It can't read the app there, so it asks you what the app does.
+
+Use plain screenshots, as PNG files: only the app's screen, without a headline or a phone around it.
+
+| | Portrait | Landscape | Takes the screenshots from |
+|---|---|---|---|
+| iPhone | 1320 × 2868 | 2868 × 1320 | Simulator |
+| iPad | 2064 × 2752 | 2752 × 2064 | Simulator |
+| iPhone Duo, open | | 2853 × 2007 | Simulator |
+| Android | 1080 × 1920 | 1920 × 1080 | emulator or connected phone |
+
+**The foldable iPhone Duo** shows your app differently when it is open, so it gets its own screenshots. From April 2027, Apple wants them for every app built with the iOS 27.1 SDK or later.
+
+<p align="center">
+  <img src="assets/duo.webp" width="640" alt="A picture for the iPhone Duo: the headline above the open phone, which shows the app across its wide inner screen.">
+</p>
+
+## One long picture
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/circles.png">
+    <img src="assets/circles.webp" width="880" alt="One long picture builds itself and is then cut into six. Tilted phones and circles run from one picture into the next, the headline sits in a different place each time, and a moon grows from thin to full.">
+  </picture><br>
+  <sub><strong>Circles</strong></sub>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/hills.png">
+    <img src="assets/hills.webp" width="880" alt="The same six pictures in the other look. One golden hill runs under all of them, the phones stand straight, the headline is above the phone and below it in turn, and a moon sits on every cut.">
+  </picture><br>
+  <sub><strong>Hills</strong></sub>
+</p>
+
+`aso panorama` makes one long picture and cuts it into store pictures, so they join up when people swipe. There are two looks. Say which one you want, or ask for both.
+
+It also looks in your project for something that is yours. The demo app has a moon, so the moon grows as you swipe. Yours gets something from your own app.
+
+## Header and search picture
+
+Since iOS 27, an App Store page can have a wide picture on top, and your app can have one in the search results. `/framed:banners` makes both.
+
+<p align="center">
+  <img src="assets/header.webp" width="880" alt="The product page header: the headline and a phone in the middle, one tilted phone on each side, circles in the background."><br>
+  <sub><strong>Header</strong>, 3840 × 1646</sub>
+</p>
+
+<p align="center">
+  <img src="assets/search.webp" width="560" alt="The search results picture: the same headline and phones, closer together."><br>
+  <sub><strong>Search results</strong>, 3840 × 2560</sub>
+</p>
+
+The store cuts these differently on each device. The headline and the top of the middle phone are in the part Apple says is always visible.
+
+## It stops and asks
+
+<p align="center">
+  <img src="assets/asks.png" width="880" alt="At each of these it says what it sees, and waits for you. Login: you type the password, it never asks for it. Code or Face ID: you finish it on the Simulator. Permission: you say if the app may have it. Paywall: you say how to get past, it never buys. Real people: you confirm the names are fake, or it skips the screen. Empty screen: you add sample data, or pick a better one.">
+</p>
+
+## Install
+
+Type this in Claude Code:
+
+```
+/plugin install framed --marketplace djovanovski/framed
+```
+
+You do this once, and it works in every project. Pictures work right away. For the video it asks before it downloads the voice.
+
+Only want it in one app? Put it inside that app's folder instead:
+
+```sh
+cd path/to/your-app
+git clone https://github.com/djovanovski/framed.git .claude/skills/framed
+```
+
+Add that folder to the app's `.gitignore`, because it is a git project of its own.
+
+## Use it
+
+Go to your app's folder, or to the folder with your screenshots, start Claude Code there, and say what you want.
+
+In your app's folder:
+
+> Run this app, take screenshots of Home and Stats, and make store pictures for iPhone and iPad. Then make a video.
+
+In a folder with screenshots:
+
+> Make App Store pictures from the screenshots in this folder.
+
+Only want a video? Type `/framed:video` for the calm one or `/framed:ad` for the ad.
+
+It shows you the screens and the lines first. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`.
+
+### What you need
+
+| For | You need |
+|---|---|
+| Pictures | a Mac, Python 3.9 or newer, Google Chrome |
+| Screenshots it takes itself | Xcode, or Android Studio for Android |
+| The video | a Mac with Apple silicon, Node 22 or newer, `ffmpeg`, `uv`, and about 1.3 GB for the voice and the video maker. It asks before it downloads anything. |
+| A check of the voice | macOS 26, Xcode 26 or its command line tools, and Apple's speech model for the language. English is about 150 MB to download. |
+
+## What it can't do yet
+
+- **Speak every language.** No German, Japanese or Chinese voice yet. The pictures can be in any language.
+- **Hear every mistake.** The check compares text. A word said wrong but spelled right gets through, and a made-up app name can fool it. Listen once before you post.
+- **Join up landscape or right-to-left pictures.** `aso panorama` is for portrait apps in left-to-right languages.
+
+## What leaves your Mac
+
+The commands keep your screenshots and headlines on it. Your agent has to look at them to do its work, so Anthropic gets them, like the rest of your project.
+
+While it makes a video, the page loads one script from jsDelivr and may ask Google Fonts for a font. Pictures need nothing from the web. The video maker's usage reports and update checks are switched off. Framed never uploads to a store. You do that yourself.
+
+## Without an agent
+
+It is a few small commands, and you can run them yourself: clone this repo and use `bin/aso`. Settings live in your app, in `marketing/aso.json`.
+
+| Command | What it does |
+|---|---|
+| `aso snap home` | saves the Simulator's screen as `home.png` |
+| `aso snap home android` | the same, from Android |
+| `aso shots` | makes the store pictures |
+| `aso panorama` | makes the joined-up ones, in their own folder |
+| `aso banners` | makes the App Store header and the search picture |
+| `aso video 1 3 5` | makes the calm video from slides 1, 3 and 5 |
+| `aso video es-ES` | makes it in Spanish, from your Spanish headlines |
+| `aso ad` | makes the ad, with the opening question and the zooms |
+
+The whole guide the agent follows is one file, [`SKILL.md`](SKILL.md). How the tool is built is in [`docs/internals.md`](docs/internals.md).
+
+## Questions
+
+**Do I need to know Python?**
+No. You talk to your agent, it runs the commands.
+
+**Will it post my app somewhere?**
+No. It makes files. You look at them, and you upload them.
+
+**Can I change a line, a colour or the voice later?**
+Yes. Say it, and it makes the pictures again in seconds, and the video in a minute or two.
+
+**What if Apple changes the sizes?**
+Update Framed. Can't wait for that? Tell your agent: it reads the new size on Apple's page, puts it in your settings, and everything grows with it.
+
+**Why a cat?**
+Cats climb into anything that looks like a frame.
+
+Found a bug, or want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE). Use it for anything, also for paid apps.
+
+## Thanks
+
+[Kokoro](https://github.com/hexgrad/kokoro) is the voice and [HyperFrames](https://github.com/heygen-com/hyperframes) makes the video. This README owes its short sentences to [Ponytail](https://github.com/DietrichGebert/ponytail).

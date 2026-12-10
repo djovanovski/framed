@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""aso -- store pictures and a voiced video for an app.
+
+    aso snap [locale/]<name> [simulator name or id | android]
+                                  save the running app's screen as a raw capture
+    aso shots [locales...]        render store pictures from the raw captures
+    aso panorama [locales...]     the same slides as one long picture that runs across them
+    aso banners [locale] [slides...]
+                                  the wide App Store header and the search picture
+    aso video [locale] [slides...]
+                                  voiced video from the headlines, e.g. aso video es-ES 1 2 5
+    aso ad [locale] [slides...]   the same as a video ad: opening question, jumping words, zooms
+    aso raw [locales...]          where the raw captures are, and what is missing
+    aso config                    show aso.json and where it came from
+
+Reads marketing/aso.json from this folder or one above it (or $ASO_CONFIG).
+"""
+import os, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+from aso import banners, config, panorama, rawstore, shots, snap, video    # noqa: E402
+
+
+def cmd_config(cfg, args):
+    import json
+    print("config:", cfg.path)
+    print("root:  ", cfg.root)
+    print(json.dumps(cfg.data, indent=2))
+    return 0
+
+
+def _require_shots(cfg, what):
+    if cfg.get("shots", default=None) is None:
+        sys.exit("%s has no `shots` section in %s -- this app has no screenshot "
+                 "pipeline configured yet, so `%s` does not apply."
+                 % (cfg.root.name, cfg.path, what))
+
+
+def _locales(cfg, args):
+    return args or [cfg.base_locale]
+
+
+def cmd_shots(cfg, args):
+    _require_shots(cfg, "aso shots")
+    src = rawstore.resolve(cfg)
+    if not src.exists():
+        sys.exit("no raw captures at %s -- save some with `aso snap`, or copy your screenshots there" % src)
+    shots.run(cfg, _locales(cfg, args), src)
+    return 0
+
+
+def cmd_panorama(cfg, args):
+    _require_shots(cfg, "aso panorama")
+    out = cfg.path_for("shots", "out", default="marketing/screenshots")
+    out = out.with_name(out.name + "-panorama")
+    panorama.run(cfg, _locales(cfg, args), rawstore.resolve(cfg), out)
+    print("into", out)
+    return 0
+
+
+def cmd_banners(cfg, args):
+    _require_shots(cfg, "aso banners")
+    out = cfg.path_for("shots", "out", default="marketing/screenshots")
+    banners.run(cfg, args, rawstore.resolve(cfg), out.with_name(out.name + "-banners"))
+    return 0
+
+
+def cmd_raw(cfg, args):
+    _require_shots(cfg, "aso raw")
+    raw, rows, nbytes = rawstore.status(cfg, args or None)
+    print("raw store:", raw, "(exists)" if raw.exists() else "(MISSING)")
+    print("size:      %.1f MB" % (nbytes / 1048576.0))
+    complete = [r for r in rows if not r["missing"]]
+    print("locales:   %d of %d complete" % (len(complete), len(rows)))
+    for r in rows:
+        if r["missing"]:
+            print("  %-8s %d/%d  missing: %s" % (
+                r["locale"], r["present"], r["wanted"],
+                ", ".join(r["missing"][:6]) + ("..." if len(r["missing"]) > 6 else "")))
+    if len(complete) == len(rows) and rows:
+        print("  all complete")
+    return 0
+
+
+def cmd_video(cfg, args):
+    _require_shots(cfg, "aso video")
+    video.run(cfg, args)
+    return 0
+
+
+def cmd_ad(cfg, args):
+    _require_shots(cfg, "aso ad")
+    video.run(cfg, args, ad=True)
+    return 0
+
+
+def cmd_snap(cfg, args):
+    _require_shots(cfg, "aso snap")
+    snap.run(cfg, args)
+    return 0
+
+
+COMMANDS = {"snap": cmd_snap, "shots": cmd_shots, "panorama": cmd_panorama, "banners": cmd_banners,
+            "raw": cmd_raw, "video": cmd_video, "ad": cmd_ad,
+            "config": cmd_config}
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    name = sys.argv[1]
+    if name not in COMMANDS:
+        sys.exit("unknown command %r (try: %s)" % (name, ", ".join(sorted(COMMANDS))))
+    return COMMANDS[name](config.load(), sys.argv[2:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="framed.css"><style>
+.card *{position:absolute}.p{left:0;top:0;transform-origin:0 0;will-change:transform}.p img{height:100%;width:100%;left:0;top:0}
+.raw{width:230px;height:500px}.raw img{border-radius:32px;box-shadow:0 0 0 2px #4a4a56}
+.out{width:331px;height:720px}.out img{border-radius:32px}
+h1{left:0;top:70px;width:100%}h1 *{position:static!important}
+</style><div class="card" style="width:1760px;height:1180px;text-align:center">
+<div id="glow" style="left:280px;top:260px;width:1200px;height:1000px;background:radial-gradient(closest-side,#5a55d6b0,#5a55d600)"></div>
+<div id="warm" style="left:480px;top:360px;width:800px;height:800px;background:radial-gradient(closest-side,#ff5c38c0,#ff5c3800)"></div>
+<h1><span id="l1">Plain screenshots in.</span><br><span id="l2">App Store pictures out.</span></h1>
+<svg id="rings" width="1760" height="1180" style="left:0;top:0" fill="none"></svg>
+<div id="stage" style="left:0;top:0"></div>
+<svg id="cursor" width="62" height="78" viewBox="0 0 31 39" style="left:0;top:0;filter:drop-shadow(0 5px 7px #0009)"><path d="M3 2v28l7-6 5 12 6-2.600-5-11.600 9-.8z" fill="#0b0b0e" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/></svg>
+<div id="badge" style="left:0;top:0;width:54px;height:54px;border-radius:50%;background:#ff5c38;font:700 30px/54px Futura"></div>
+</div><script>
+// Nothing moves in the quiet moments: that keeps the file small.
+// To make it again: node film.mjs hero.html 1760 1180 /tmp/hero 25 0.75 && cd /tmp/hero && img2webp -loop 0 -kmin 20 -kmax 60 -lossy -q 72 -d 40 0*.png -o <repo>/assets/hero.webp
+// Every frame is a function of the time alone: seek(seconds) draws it, film.mjs takes the pictures. Without film.mjs it just plays.
+const LENGTH = 9.6, STILL = 8
+const $ = id => document.getElementById(id), stage = $("stage")
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k
+const part = (t, from, to) => clamp((t - from) / (to - from))
+const out = k => 1 - (1 - k) ** 4, inn = k => k ** 3, both = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2
+const back = (k, s = 1.5) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2
+const CX = 880, CY = 753
+
+//       name     lies at         picked up  dropped  ends at: x, height
+const SHOTS = [
+  ["log",   205,  560, -9,  .62, 1.95,  502, 590],
+  ["coach", 385,  800,  6,  1.02, 1.95, 206, 480],
+  ["chart", 165,  930, -4,  1.40, 1.95, 880, 706],
+  ["sync",  1555, 600,  8,  2.62, 3.50, 1258, 590],
+  ["night", 1430, 900, -6,  3.00, 3.50, 1554, 480],
+]
+// where the mouse is: time, x, y
+const PATH = [[0, 620, 1130], [.55, 225, 600], [.70, 225, 600], [1.02, 400, 800], [1.40, 190, 900], [1.95, 860, 740], [2.08, 860, 740],
+  [2.55, 1560, 620], [2.68, 1560, 620], [3.00, 1430, 880], [3.50, 900, 750], [3.62, 900, 750], [4.05, 1250, 1230]]
+function mouse(t) {
+  let i = PATH.findIndex(p => p[0] > t)
+  if (i < 0) return PATH[PATH.length - 1].slice(1)
+  if (!i) return PATH[0].slice(1)
+  const [a, b] = [PATH[i - 1], PATH[i]], k = both(part(t, a[0], b[0])), d = Math.hypot(b[1] - a[1], b[2] - a[2])
+  return [mix(a[1], b[1], k), mix(a[2], b[2], k) - Math.sin(k * Math.PI) * d * .12]        // a hand moves in an arc
+}
+const BOOM = 5.9
+const box = document.createElement("div")
+box.innerHTML = `<div id="win" style="background:#15151a"></div>
+ <svg id="dash" style="overflow:visible"><rect fill="none" stroke="#fff1e4" stroke-opacity=".38" stroke-width="5" stroke-dasharray="20 16" rx="26"/></svg>
+ <div id="hint" style="width:420px"><svg width="90" height="90" viewBox="0 0 90 90" style="left:165px;top:-110px" fill="none" stroke="#ff5c38" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M45 8V56M24 37L45 58L66 37M8 62V82H82V62"/></svg><div class="big" style="width:420px;font-size:42px;line-height:1.15">Drop your<br>screenshots</div></div>
+ <svg id="bar" style="overflow:visible"><rect fill="none" stroke="#fff1e4" stroke-width="18"/><path fill="none" stroke="#ff5c38" stroke-width="18" pathLength="1"/></svg>
+ <div id="pct" class="big" style="width:400px;font-size:58px"></div>`
+stage.append(box)
+const cat = document.createElement("div")
+cat.innerHTML = `<img src="cat.png" width="190" height="190" style="left:-95px;top:-95px;border-radius:44px;box-shadow:0 20px 50px #000a">`
+stage.append(cat)
+const card = (cls, src) => { const d = document.createElement("div"); d.className = "p " + cls; d.innerHTML = `<img src="shots/${src}.webp">`; stage.append(d); return d }
+const raws = SHOTS.map(s => card("raw", s[0] + "-in")), outs = SHOTS.map(s => card("out", s[0] + "-out"))
+const put = (el, x, y, w, h, scale, turn = 0, alpha = 1, z = 1) => {
+  el.style.transform = `translate(${x}px,${y}px) rotate(${turn}deg) scale(${scale}) translate(${-w / 2}px,${-h / 2}px)`
+  el.style.opacity = alpha; el.style.zIndex = z; el.style.visibility = alpha > 0 ? "visible" : "hidden"
+}
+const at = (el, css) => Object.assign(el.style, css)
+
+function seek(t) {
+  const end = 1 - part(t, 9.15, 9.5), begin = part(t, 0, .25)                                // the loop's seam
+  const spin = part(t, 3.75, 5.65), squeeze = part(t, 5.62, BOOM), boom = t - BOOM, open = back(part(t, BOOM, BOOM + .55), 1.2)
+  const [mx, my] = mouse(t)
+  // headline: the second half is a promise until the pictures are there
+  $("l2").style.color = `rgba(255,255,255,${mix(.24, 1, part(t, BOOM, BOOM + .25)) * (boom > 0 ? mix(.24, 1, end) : 1)})`
+  at($("glow"), { opacity: .5 + .35 * part(t, BOOM, BOOM + .4) * end })
+  at($("warm"), { opacity: boom < 0 ? spin * .45 : Math.max(.35, 1 - boom * 1.2) * end, transform: `scale(${boom < 0 ? .7 + .3 * spin : 1.1})` })
+
+  // the window, which becomes the frame
+  const over = Math.max(...[[1.75, 1.95], [3.3, 3.5]].map(([a, b]) => part(t, a, b) * (1 - part(t, b, b + .25))))
+  let s = 1 + .035 * over - .13 * inn(squeeze); if (boom > 0) s = mix(.87, 1, open)
+  const w = boom > 0 ? mix(560, 418, open) : 560, h = boom > 0 ? mix(640, 792, open) : 640
+  at(box, { transform: `translate(${CX}px,${CY}px) scale(${s})`, left: 0, top: 0, opacity: boom > 0 ? end : begin, zIndex: 1 })
+  at($("win"), { left: -w / 2 + "px", top: -h / 2 + "px", width: w + "px", height: h + "px", opacity: 1 - part(t, BOOM, BOOM + .2) })
+  const rect = (svg, pad) => { const r = svg.querySelector("rect"); r.setAttribute("x", -w / 2 + pad); r.setAttribute("y", -h / 2 + pad); r.setAttribute("width", w - 2 * pad); r.setAttribute("height", h - 2 * pad) }
+  rect($("dash"), 40); rect($("bar"), 9)
+  $("dash").querySelector("rect").setAttribute("stroke-dashoffset", -t * 22)
+  $("dash").querySelector("rect").setAttribute("stroke", over > .3 ? "#ff5c38" : "#fff1e4")
+  at($("dash"), { opacity: 1 - part(t, 3.6, 3.85) })
+  at($("hint"), { left: "-210px", top: "0px", opacity: 1 - part(t, 1.7, 1.9) })
+  const X = w / 2 - 9, Y = h / 2 - 9, done = .06 * part(t, 3.75, 3.9) + .94 * both(part(t, 3.85, 5.6))
+  const line = $("bar").querySelector("path")
+  line.setAttribute("d", `M0 ${-Y}H${X}V${Y}H${-X}V${-Y}H0`); line.setAttribute("stroke-dasharray", `${done} 2`)
+  line.setAttribute("opacity", done ? 1 - part(t, BOOM, BOOM + .25) : 0)
+  $("pct").textContent = Math.round(done * 100) + "%"
+  at($("pct"), { left: "-200px", top: "195px", opacity: part(t, 3.75, 3.95) * (1 - part(t, 5.62, 5.72)) })
+  const pop = back(part(t, 3.72, 4.05), 2)
+  put(cat, CX, CY - 30 + 6 * Math.sin(t * 5), 0, 0, Math.max(0, pop) * (1 - inn(squeeze)) + .001, 4 * Math.sin(t * 6), t > 3.72 && boom < 0 ? 1 : 0, 50)
+
+  SHOTS.forEach(([, x0, y0, r0, pick, drop, , ], i) => {
+    const k = out(part(t, pick, pick + .22)), n = SHOTS.filter(q => q[5] == drop).indexOf(SHOTS[i])
+    let x = x0, y = y0, r = r0, size = .96 * back(part(t, i * .05, .35 + i * .05), 1.3), z = 5 + i, alpha = t < 4 ? part(t, i * .05, .15 + i * .05) : 1
+    if (t >= pick) {                                                                       // hangs on the mouse, the later ones swing behind
+      const lag = Math.min(t, drop) - n * .045, [hx, hy] = mouse(Math.max(pick, lag)), [bx] = mouse(Math.max(pick, lag - .05))
+      x = mix(x, hx + (n - 1) * 26, k); y = mix(y, hy + 30 + n * 10, k); r = mix(r, (n - 1) * 7 + clamp((hx - bx) * .16, -12, 12), k)
+      size = mix(.96, .74, k); z = 30 + i
+    }
+    const land = back(part(t, drop, drop + .3), 1.6), slot = [-2, -1, 0, 1, 2][i]
+    if (t >= drop) { x = mix(x, CX + slot * 62, land); y = mix(y, CY + Math.abs(slot) * 13, land); r = mix(r, slot * 8, land); size = mix(.74, .70, land); z = 10 + i }
+    // the mix: they fly round the cat, faster and faster, and fall into the middle
+    const go = both(part(t, 3.7, 4.15)), turn = -Math.PI / 2 + i * Math.PI * .4 + inn(part(t, 3.7, 7.2)) * 62 + part(t, 3.7, 5.9) * 5
+    if (t >= 3.7) {
+      const wide = 300 * (1 - inn(squeeze)), deep = Math.sin(turn)
+      x = mix(x, CX + Math.cos(turn) * wide, go); y = mix(y, CY - 30 + deep * wide * .34, go)
+      r = mix(r, Math.cos(turn) * 10, go); size = mix(size, mix(.40, .54, (deep + 1) / 2) * (1 - .9 * inn(squeeze)), go)
+      if (go > .5) z = deep > 0 ? 60 + i : 20 + i
+    }
+    put(raws[i], x, y, 230, 500, size, r, boom < 0 ? alpha : 0, z)
+    raws[i].firstChild.style.boxShadow = `0 0 0 2px #4a4a56,0 ${t >= pick && t < drop ? 46 : 18}px ${t >= pick && t < drop ? 70 : 34}px #000a`
+  })
+  SHOTS.forEach(([, , , , , , x1, h1], i) => {
+    const far = Math.abs(x1 - CX) / 340, from = BOOM + .02 + far * .07, k = back(part(t, from, from + .62), 1.35), kk = part(t, from, from + .62)
+    const leave = part(t, 9.15, 9.45)
+    put(outs[i], mix(CX, x1, k), CY - Math.sin(kk * Math.PI) * 60 * far, 331, 720, mix(.12, h1 / 720, k) * (1 - .06 * inn(leave)),
+      Math.sin(kk * Math.PI) * 10 * Math.sign(x1 - CX), boom > 0 ? Math.min(part(t, from, from + .08), 1 - leave) : 0, 90 - far * 10 | 0)
+    outs[i].firstChild.style.boxShadow = "0 34px 70px #000b"
+  })
+  // boom
+  let rings = ""
+  if (boom > 0 && boom < 1.3) {
+    const k = out(part(boom, 0, .8)), a = 1 - part(boom, .15, .75)
+    rings = `<circle cx="${CX}" cy="${CY}" r="${k * 900}" stroke="#fff1e4" stroke-width="${26 * (1 - k) + 1}" opacity="${a}"/><circle cx="${CX}" cy="${CY}" r="${k * 640}" stroke="#ff5c38" stroke-width="${40 * (1 - k) + 1}" opacity="${a}"/>`
+    for (let j = 0; j < 26; j++) {                                                            // little frames
+      const g = j * 2.399, d = out(part(boom, 0, 1.2)) * (430 + j * 97 % 420), q = 16 + j * 37 % 26
+      rings += `<rect x="${-q / 2}" y="${-q / 2}" width="${q}" height="${q}" stroke="${j % 2 ? "#ff5c38" : "#fff1e4"}" stroke-width="7" opacity="${1 - part(boom, .6, 1.25)}" transform="translate(${CX + Math.cos(g) * d * 1.15} ${CY + Math.sin(g) * d * .72 + boom * boom * 150}) rotate(${boom * 260 + j * 40})"/>`
+    }
+  }
+  $("rings").innerHTML = rings
+  at($("cursor"), { transform: `translate(${mx - 6}px,${my - 4}px) scale(${[.55, 2.55].some(a => t > a && t < a + 1.45 - (a > 2 ? .5 : .05)) ? .9 : 1})`, zIndex: 200, opacity: t < 4.05 ? begin : 0 })
+  const held = SHOTS.filter(q => t >= q[4] && t < q[5]).length
+  $("badge").textContent = held; at($("badge"), { transform: `translate(${mx + 34}px,${my + 46}px)`, zIndex: 201, visibility: held ? "visible" : "hidden" })
+}
+if (!location.hash) { const t0 = performance.now(); (function play() { seek((performance.now() - t0) / 1000 % LENGTH); requestAnimationFrame(play) })() }
+</script>

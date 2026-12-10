@@ -1,0 +1,7 @@
+{
+  "name": "framed",
+  "owner": {"name": "Darko Jovanovski", "url": "https://github.com/djovanovski"},
+  "plugins": [
+    {"name": "framed", "source": "./", "description": "Store pictures, and a video that talks, from the app you already have."}
+  ]
+}

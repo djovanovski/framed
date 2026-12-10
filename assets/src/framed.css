@@ -1,0 +1,8 @@
+*{box-sizing:border-box;margin:0}html,body{background:transparent}
+body{font-family:'Avenir Next',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.card{position:relative;overflow:hidden;border-radius:44px;background:#0b0b0e}
+h1,.big{font-family:Futura,sans-serif;font-weight:700;letter-spacing:-.03em}h1{font-size:84px;line-height:1.06}
+.sub{font-size:34px;color:#a3a3ad;letter-spacing:-.015em;line-height:1.35}
+.cor{position:absolute;border:16px solid #fff1e4}
+.tile{background:#17171c;border:1px solid #2a2a32;border-radius:32px}
+.tile b{display:block;font-size:37px;font-weight:650;letter-spacing:-.025em}.tile i{display:block;font-style:normal;font-size:27px;line-height:1.36;color:#a3a3ad;margin-top:10px;letter-spacing:-.01em}
