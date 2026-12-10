@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Make the video ad, `ASO ad`, and no store pictures and no calm video. The user said: $ARGUMENTS
 
-`${CLAUDE_PLUGIN_ROOT}/SKILL.md` has the rules, the settings and the commands. Read it first, all of its rules count here too,
+`${CLAUDE_PLUGIN_ROOT}/SKILL.md` has the rules, the settings and the commands. Read it first, on its own with your Read tool. All of its rules count here too,
 and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 
 1. Check that the video part is set up (its section "Set up video"). If not, say what it needs and how large it is, and ask.

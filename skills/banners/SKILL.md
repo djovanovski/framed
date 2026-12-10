@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Make the two wide pictures, `ASO banners`, and no store pictures and no video. The user said: $ARGUMENTS
 
-`${CLAUDE_PLUGIN_ROOT}/SKILL.md` has the rules, the settings and the commands. Read it first, all of its rules count here too,
+`${CLAUDE_PLUGIN_ROOT}/SKILL.md` has the rules, the settings and the commands. Read it first, on its own with your Read tool. All of its rules count here too,
 and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 
 1. Use the `marketing/aso.json`, captures and headlines that are there. Make only what is missing (sections 2 to 4). You may

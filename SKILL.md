@@ -21,7 +21,8 @@ from the app's project folder.
 - Ask before downloading or installing anything, and say the size.
 - Never ask for App Store keys. Framed does not upload: the user does that.
 - Never post or commit unless the user asks for it.
-- If `marketing/aso.json` already exists, read it and change only what was asked.
+- If `marketing/aso.json` already exists, read it and change only what was asked. A new project has none yet, so list the
+  folder before you read it: a failed command looks like a crash to the user.
 
 ## 1. Check the Mac
 
@@ -284,7 +285,7 @@ iPad and Android files go up as they are.
 
 ## Set up video
 
-Already done if `ls -d ~/.aso-voice/venv/bin/python ~/.aso-voice/node_modules/.bin/hyperframes ~/.aso-voice/hf/hub/*/snapshots/*/voices/af_heart.pt ~/.cache/hyperframes/chrome/chrome-headless-shell/*`
+Already done if `sh -c 'ls -d ~/.aso-voice/venv/bin/python ~/.aso-voice/node_modules/.bin/hyperframes ~/.aso-voice/hf/hub/*/snapshots/*/voices/af_heart.pt ~/.cache/hyperframes/chrome/chrome-headless-shell/* 2>/dev/null; true'`
 finds all four. Once per Mac, about 1.3 GB, Apple silicon only. Needs Node 22+, `ffmpeg` and `uv` (`brew install node ffmpeg uv`).
 `REPO` is the real path of the folder that holds this file: what `cd <that folder> && pwd -P` prints.
 
