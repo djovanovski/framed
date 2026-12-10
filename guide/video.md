@@ -6,12 +6,19 @@ A video works right away, with nothing to install: without a voice, the words li
 to right. The voice is an extra, once about 1.3 GB, for English, Spanish, French, Italian, Portuguese and Hindi.
 
 The voice is there if `sh -c 'ls -d ~/.aso-voice/venv/bin/python ~/.aso-voice/node_modules/.bin/hyperframes ~/.aso-voice/hf/hub/*/snapshots/*/voices/af_heart.pt ~/.cache/hyperframes/chrome/chrome-headless-shell/* 2>/dev/null; true'`
-finds all four. If not, do not stop and do not ask them to install anything. Make the video without it, and say so in one sentence when you show the
-lines, for example: "It will have no voice. If you want one, that is a 1.3 GB download, once." Only if they ask for a voice, read
-`setup-video.md` in this folder first, say what is missing and how large it is, and wait for their yes.
+finds all four. If not, let the user choose, once, together with the lines. Use your question tool (AskUserQuestion) if you have it, otherwise
+ask in text. Skip it if they already said with or without a voice. First check `which node ffmpeg uv; true`, and name the missing ones in the
+option with a voice, because they are installed too.
+
+| The app's language | Ask "Do you want a voice in the video?" with |
+|---|---|
+| has a voice | "No voice": ready now, nothing to install, the words light up. "With a voice": I install it for you, 1.3 GB, once |
+| has none (see `voice.md`) | "In <their language>, no voice": ready now, nothing to install. "In English, with a voice": I install it for you, 1.3 GB, once |
+
+"With a voice" is their yes to the download. Then read `setup-video.md` in this folder, install it all yourself and go on with the video. If the install fails, say so and offer the video without a voice.
 
 - `ASO` leaves the voice out by itself when it is not installed or does not speak the language. `"voice": false` in `video` always leaves it out.
-- No voice for the app's language (see `voice.md`)? Keep the video in that language, without a voice. Do not switch to English unless they want that.
+- No voice for the app's language (see `voice.md`)? Do not switch to English unless they choose that.
 - Without a voice, `video.music` is the only sound. Suggest it, but only a file the user has the rights to.
 
 ## Calm video or ad

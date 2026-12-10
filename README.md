@@ -62,7 +62,17 @@ There are two kinds of video. Click one to play it with sound.
 
 Both are made from the same four plain screenshots of the demo app, with the commands in this repo. You can add a few words, for example `/framed:ad it is for tired parents`.
 
-The voice is [Kokoro](https://github.com/hexgrad/kokoro). It is free and it runs on your own Mac. It speaks English, Spanish, French, Italian, Portuguese (as in Brazil) and Hindi.
+### With or without a voice
+
+The first time, Claude asks which one you want:
+
+| | No voice | With a voice |
+|---|---|---|
+| To install | nothing | 1.3 GB, once. Claude does it for you |
+| You get | the words light up, silent or with your own music | a voice reads them, and the words light up |
+| Languages | any that is written from left to right | English, Spanish, French, Italian, Portuguese (as in Brazil) and Hindi |
+
+You can also say it right away: `/framed:ad without a voice`. The voice is [Kokoro](https://github.com/hexgrad/kokoro). It is free and it runs on your own Mac.
 
 ### Pick a voice
 

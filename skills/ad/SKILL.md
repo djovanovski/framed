@@ -14,7 +14,7 @@ rules count here too) and `${CLAUDE_PLUGIN_ROOT}/guide/video.md`. Any other file
 and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 
 1. See what is there with exactly this, nothing added: `ls -a . marketing marketing/raw 2>/dev/null; true`. Read `marketing/aso.json` only if it is listed.
-2. Check if the voice is there ("With or without a voice"). If not, go on without it, unless the user asked for a voice.
+2. Check if the voice is there ("With or without a voice"). If not, the user chooses in the step where you show the lines.
 3. Use the `marketing/aso.json`, captures and headlines that are there. Make only what is missing (sections 2 to 4). You may
    write the settings as a draft before the user's yes.
 4. Choose 3 or 4 slides and write the `hook` and a `focus` for each, as in "An ad that sells".
