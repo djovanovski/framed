@@ -17,6 +17,6 @@ and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 2. Use the `marketing/aso.json`, captures and headlines that are there. Make only what is missing (sections 2 to 4). You may
    write the settings as a draft before the user's yes.
 3. Choose the headline and up to three screens.
-4. Show the user the headline and the screens, and wait for their yes. One yes is enough.
+4. Run `ASO banners preview` and look at it. When it is right, `open` it on the user's screen, tell them so, and wait for their yes. One yes is enough.
 5. Run `ASO banners`, look at both pictures and at their safe areas, and fix what is wrong.
 6. Say where they are, and where they go in App Store Connect.

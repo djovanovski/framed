@@ -32,14 +32,14 @@ wants, or make both; they are different files. If they only say "a video", make 
 - `focus`, per slide, only for `ASO ad`: the part of the capture the headline is about, as [left, top, right, bottom],
   each from 0 to 1. It pops out of the phone, larger, while the line is read. Look at the capture and take one whole
   card, chart or group of buttons, with a little space around it and nothing cut through. Wide and low gets largest, but a whole card comes first.
-  Cut it out and look before you render, for example for [0.04, 0.18, 0.96, 0.42]:
-  `sips -c 688 1214 --cropOffset 516 53 marketing/raw/home.png --out "$TMPDIR/focus.png"`: height, width, top and left in pixels, here of a capture of 1320x2868.
+  `ASO ad preview` shows every part as it will pop out. Use that to check them, not a crop of your own.
 - `video.hook`, only for `ASO ad`: the opening line, read aloud over big letters before the first slide. See "An ad that sells" below.
   It is for the base language; for more, write `{"en-US": "...", "es-ES": "..."}`.
 - `video.name` and `video.icon` (path to the icon PNG, from the project folder) add an end card that says "On the App
   Store". Leave both out if the app is not live there. Without the icon the app's name is never said or shown, so if you
   cannot find it, ask the user for it.
-  The video shows the first phone in `devices`; if that is `android`, the card says "On Google Play".
+  The video shows the first phone in `devices`; if that is `android`, the card says "On Google Play". In a language
+  without a voice it says only "App Store" or "Google Play".
 - `video.music`: optional quiet audio file the user has the rights to, at least as long as the video.
 - `video.voice`: who speaks. One name for the base language, e.g. `am_michael`, or one per
   language: `{"en-US": "am_michael", "es-ES": "em_alex"}`. Without it a woman speaks.
@@ -59,7 +59,7 @@ People decide in the first two seconds, so build it like an ad and not like a to
 - Give every slide a `focus`, so the part that proves the line is large enough to read on a phone.
 - The end card (`name` and `icon`) says where to get it.
 
-Show the hook and the parts you picked together with the headlines, before the user's yes.
+Run `ASO ad preview` before the user's yes: they see every scene, and you write the hook and the headlines below it.
 
 ## Look and listen
 

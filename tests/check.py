@@ -1,7 +1,7 @@
 """python3 tests/check.py -- headline text, slide picking, word timing and page layout. No voice or render needed."""
 import itertools, json, math, os, pathlib, re, struct, sys, tempfile, types
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from aso import banners, chrome, config, panorama, rawstore, shots, snap, video, voice
+from aso import banners, chrome, config, panorama, preview, rawstore, shots, snap, video, voice
 
 
 def refuses(run):
@@ -59,6 +59,10 @@ theme = {"bg": "#000", "fg": "#fff", "accent": "#0f0", "font": "system-ui", "fra
 page, total = video.compose(clips, ["a.png"], theme, icon="i.png", name="A & B")
 assert abs(total - (3.0 + 2 * (video.LEAD + video.TAIL))) < 1e-6
 assert "&lt;b&gt;" in page and "A &amp; B" in page and 'id="a1" src="1.wav" data-start="%.3f"' % (2.75 + video.LEAD) in page
+# the preview: six scenes of an ad in one row, the seventh below, nothing outside the picture
+spots, (wide, high) = preview.rows([(1080, 1920)] * 7, 28)
+assert len({y for _, y, _ in spots[:6]}) == 1 and spots[6][:2] == (28, 2 * 28 + preview.HIGH) and max(x + w for x, _, w in spots) + 28 == wide
+assert video.moments([{"seconds": 1}, {"seconds": 2}]) == [1.5, 1.5 + 2 + video.LEAD + video.TAIL]
 assert video.ink("#FFD27A") == "#111" and video.ink("#0A3D91") == "#fff"
 
 # the opening line comes first, shows the first phone, and stands still on the first frame; the slides keep their own capture

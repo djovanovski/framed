@@ -28,7 +28,9 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
   project or store text for what the screens show. Do not read the whole project, and nothing outside it. Not settled by then? Ask the
   user or leave the claim out. No invented numbers, ratings, awards, medical claims or competitor names. If a feature is still simulated or
   unfinished, tell the user and leave it out.
-- Show the user the headlines and wait for their yes before rendering the final set.
+- Show before you ask: run the command with `preview` (`ASO shots preview`, `ASO ad preview`). In a few seconds it makes one small picture of
+  everything and prints where it is. Nothing in the project changes. Look at it yourself first, fix what is cut off or hard to read and run it
+  again. When it is right, `open` it on the user's screen and ask for their yes to what they see. Only then make the final set.
 - Ask before downloading or installing anything, and say the size.
 - Never type, read or ask for a password, and never buy anything.
 - Never ask for App Store keys. Framed does not upload: the user does that.
@@ -103,11 +105,12 @@ numbers inside the screen count as claims too. Upright iPhone pictures from `ASO
 
 If they have none, or want new ones, read `guide/capture.md` before you open the app.
 
-Before rendering, show the user the chosen screens with their headlines, and wait for a yes.
+Then show the preview with the headlines, and wait for a yes before the final set.
 
 ## 5. Render and look
 
 ```sh
+ASO shots preview    # a quick look at all of them, the same for every command below
 ASO shots            # pictures, into marketing/screenshots/en-US
 ASO panorama         # joined-up pictures, into marketing/screenshots-panorama/en-US
 ASO banners          # header.png and search.png, into marketing/screenshots-banners/en-US

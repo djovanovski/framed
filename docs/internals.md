@@ -24,6 +24,7 @@ aso/snap.py             Simulator or Android screen -> raw capture
 aso/shots.py            store pictures for iPhone, iPad and Android, upright or sideways
 aso/panorama.py         the same slides as one long picture that runs across the cuts
 aso/chrome.py           HTML page -> PNG, with headless Chrome
+aso/preview.py          `aso ... preview`: everything in one small picture, before the user says yes
 aso/video.py            headlines, captures and colours -> voiced mp4
 aso/voice.py            Kokoro speech and the time of each word; runs in its own Python 3.12
 aso/film.swift          the video without a voice: WebKit draws the same page, AVFoundation saves it; `--sheet` shows its frames

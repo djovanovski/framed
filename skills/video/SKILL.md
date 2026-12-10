@@ -17,6 +17,6 @@ and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 2. Check if the voice is there ("With or without a voice"). If not, the user chooses in the step where you show the lines.
 3. Use the `marketing/aso.json`, captures and headlines that are there. Make only what is missing (sections 2 to 4). You may
    write the settings as a draft before the user's yes.
-4. Show the user the 3 or 4 screens and the line of each one, say which voice will read it or that it has none, and wait for their yes. One yes is enough.
+4. Run `ASO video preview` and look at it. Fix what is wrong and run it again. When it is right, `open` it on the user's screen, tell them so, list the line of each screen, say which voice will read it or that it has none, and wait for their yes. One yes is enough.
 5. Run `ASO video`, look at the frames, fix what is wrong, and run it again if needed.
-6. Say where the video is, show the lines after `CHECK THE VOICE` as a question, and ask the user to listen to it. Without a voice, ask them to watch it.
+6. Open the video for them (`open <file>`), say where it is, show the lines after `CHECK THE VOICE` as a question, and ask the user to listen to it. Without a voice, ask them to watch it.

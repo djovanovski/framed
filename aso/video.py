@@ -27,7 +27,7 @@ listens to the voice (aso/ear.swift) and the lines it heard differently are list
 """
 import difflib, html, json, os, pathlib, re, shlex, shutil, subprocess, sys, tempfile, unicodedata
 
-from . import config, panorama, rawstore, shots
+from . import config, panorama, preview, rawstore, shots
 
 LEAD, TAIL = 0.3, 0.45      # silence before and after each line
 TYPICAL = 4
@@ -424,6 +424,15 @@ def speak(home, assets, voice, lines):
     return clips
 
 
+def moments(clips):
+    """A time for each scene when everything is in its place, just before it leaves."""
+    out, t = [], 0.0
+    for c in clips:
+        t += LEAD + c["seconds"] + TAIL
+        out.append(t - .25)
+    return out
+
+
 def hyperframes(hyper, tmp):
     # its own Chrome stays: the installed one hangs
     env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1", HYPERFRAMES_NO_UPDATE_CHECK="1")
@@ -435,11 +444,10 @@ def hyperframes(hyper, tmp):
         print("WARNING: the music is shorter than the video, so it stops early")
 
 
-def film(tmp, seconds, music):
-    """The silent film, with only what macOS has."""
+def film(*args):
+    """Run film.swift: it needs only what macOS has."""
     try:
-        done = subprocess.run(["swift", "-suppress-warnings", str(pathlib.Path(__file__).with_name("film.swift")), str(tmp / "index.html"),
-                               "%.3f" % seconds, str(tmp / "raw.mp4")] + ([str(music)] if music else []),
+        done = subprocess.run(["swift", "-suppress-warnings", str(pathlib.Path(__file__).with_name("film.swift"))] + [str(a) for a in args],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
     except OSError:
         sys.exit("macOS needs its command line tools for this. Run: xcode-select --install")
@@ -459,6 +467,9 @@ def louder(raw, part):
 def run(cfg, args, ad=False):
     base = cfg.base_locale
     args = list(args)
+    draft = "preview" in args
+    if draft:
+        args.remove("preview")
     locale = args.pop(0) if args and re.match(r"[A-Za-z]{2,3}(-\w+)*$", args[0]) else base
     numbers = args
     quiet = no_voice(cfg, locale)
@@ -488,7 +499,7 @@ def run(cfg, args, ad=False):
         sys.exit("missing: " + ", ".join(missing))
     rawstore.check_turn([c for _, c in chosen], sideways(cfg))
     sizes = [rawstore.size(pathlib.Path(c)) or (0, 0) for _, c in chosen]
-    if not quiet:
+    if not (quiet or draft):
         home, hyper = tools(voice)  # last, so nobody downloads a voice for a video that cannot be made yet
     store = end_card(cfg, locale)
     lines = [spoken(hook, joined)] * bool(hook) + [spoken(h, joined) for h, _ in chosen] + (["%s %s" % (spoken(name, joined), spoken(store))] if icon else [])
@@ -502,7 +513,7 @@ def run(cfg, args, ad=False):
         tmp = pathlib.Path(tmp)
         assets = tmp / "assets"
         assets.mkdir()
-        clips = [read_along(line) for line in lines] if quiet else speak(home, assets, voice, lines)
+        clips = [read_along(line) for line in lines] if quiet or draft else speak(home, assets, voice, lines)
 
         def asset(path, stem):
             return "assets/" + pathlib.Path(shutil.copy(str(path), str(assets / (stem + pathlib.Path(path).suffix)))).name
@@ -511,9 +522,12 @@ def run(cfg, args, ad=False):
                                 icon=icon and asset(icon, "icon"), name=name, music=music and asset(music, "music"), store=store, wide=sideways(cfg),
                                 ad=ad, hook=bool(hook), focus={i: (box, high / float(w)) for i, (box, (w, high)) in enumerate(zip(boxes, sizes)) if box and w})
         (tmp / "index.html").write_text(page, encoding="utf-8")
+        if draft:
+            film("--stills", tmp / "index.html", tmp, *["%.3f" % t for t in moments(clips)])
+            return preview.show(cfg, "ad" if ad else "video", [tmp / ("still%d.png" % i) for i in range(len(clips))])
         print("rendering, this takes a minute or two ...", flush=True)
         if quiet:
-            film(tmp, seconds, music)
+            film(tmp / "index.html", "%.3f" % seconds, tmp / "raw.mp4", *([music] if music else []))
         else:
             hyperframes(hyper, tmp)
         out.parent.mkdir(parents=True, exist_ok=True)

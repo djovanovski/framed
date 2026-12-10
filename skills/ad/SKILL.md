@@ -18,6 +18,6 @@ and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 3. Use the `marketing/aso.json`, captures and headlines that are there. Make only what is missing (sections 2 to 4). You may
    write the settings as a draft before the user's yes.
 4. Choose 3 or 4 slides and write the `hook` and a `focus` for each, as in "An ad that sells".
-5. Show the user the opening question, the line of each screen and the part that pops out, say which voice will read it or that it has none, and wait for their yes. One yes is enough.
+5. Run `ASO ad preview` and look at it. Fix what is cut off and run it again. When it is right, `open` it on the user's screen, tell them so, list the opening question and the line of each screen in a few words, say which voice will read it or that it has none, and wait for their yes. One yes is enough.
 6. Run `ASO ad`, look at the frames, fix what is cut off, and run it again if needed.
-7. Say where the ad is, show the lines after `CHECK THE VOICE` as a question, and ask the user to listen to it. Without a voice, ask them to watch it.
+7. Open the ad for them (`open <file>`), say where it is, show the lines after `CHECK THE VOICE` as a question, and ask the user to listen to it. Without a voice, ask them to watch it.

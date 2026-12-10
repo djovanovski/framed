@@ -12,7 +12,7 @@ func stop(_ why: String) -> Never {
 let size = CGSize(width: 1080, height: 1920), fps: Int32 = 30
 
 @MainActor
-func film(_ page: URL, _ seconds: Double, _ out: URL, _ music: URL?) async throws {
+func load(_ page: URL) async throws -> WKWebView {
     let web = WKWebView(frame: CGRect(origin: .zero, size: size))
     web.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
     let ready = "document.readyState === 'complete' && !!(window.__timelines && window.__timelines.root)"
@@ -24,7 +24,29 @@ func film(_ page: URL, _ seconds: Double, _ out: URL, _ music: URL?) async throw
     }
     _ = try await web.callAsyncJavaScript("await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode()))",
                                           contentWorld: .page)
+    return web
+}
 
+/// The page as it is at that second.
+@MainActor
+func picture(_ web: WKWebView, at second: Double) async throws -> CGImage {
+    let shot = WKSnapshotConfiguration()
+    shot.snapshotWidth = NSNumber(value: Double(size.width))
+    let seek = """
+        for (const s of document.querySelectorAll('.clip')) {
+            const a = +s.dataset.start; s.style.visibility = t >= a - 1e-6 && t < a + +s.dataset.duration - 1e-6 ? 'visible' : 'hidden'
+        }
+        window.__timelines.root.time(t)
+        """
+    _ = try await web.callAsyncJavaScript(seek, arguments: ["t": second], contentWorld: .page)
+    let picture = try await web.takeSnapshot(configuration: shot)
+    guard let image = picture.cgImage(forProposedRect: nil, context: nil, hints: nil) else { stop("WebKit drew nothing") }
+    return image
+}
+
+@MainActor
+func film(_ page: URL, _ seconds: Double, _ out: URL, _ music: URL?) async throws {
+    let web = try await load(page)
     let writer = try AVAssetWriter(outputURL: out, fileType: .mp4)
     writer.shouldOptimizeForNetworkUse = true
     let video = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -70,18 +92,8 @@ func film(_ page: URL, _ seconds: Double, _ out: URL, _ music: URL?) async throw
         }
     }
 
-    let shot = WKSnapshotConfiguration()
-    shot.snapshotWidth = NSNumber(value: Double(size.width))
-    let seek = """
-        for (const s of document.querySelectorAll('.clip')) {
-            const a = +s.dataset.start; s.style.visibility = t >= a - 1e-6 && t < a + +s.dataset.duration - 1e-6 ? 'visible' : 'hidden'
-        }
-        window.__timelines.root.time(t)
-        """
     for n in 0..<Int32((seconds * Double(fps)).rounded()) {
-        _ = try await web.callAsyncJavaScript(seek, arguments: ["t": Double(n) / Double(fps)], contentWorld: .page)
-        let picture = try await web.takeSnapshot(configuration: shot)
-        guard let image = picture.cgImage(forProposedRect: nil, context: nil, hints: nil) else { stop("WebKit drew nothing") }
+        let image = try await picture(web, at: Double(n) / Double(fps))
         while !video.isReadyForMoreMediaData {
             if writer.status == .failed { throw writer.error! }
             try await Task.sleep(nanoseconds: 2_000_000)
@@ -101,6 +113,16 @@ func film(_ page: URL, _ seconds: Double, _ out: URL, _ music: URL?) async throw
     video.markAsFinished()
     await writer.finishWriting()
     if writer.status != .completed { throw writer.error! }
+}
+
+// swift film.swift --stills <page.html> <folder> <second>...      one picture for each of those seconds
+@MainActor
+func stills(_ page: URL, _ folder: URL, _ seconds: [Double]) async throws {
+    let web = try await load(page)
+    for (n, second) in seconds.enumerated() {
+        let image = NSBitmapImageRep(cgImage: try await picture(web, at: second))
+        try image.representation(using: .png, properties: [:])!.write(to: folder.appendingPathComponent("still\(n).png"))
+    }
 }
 
 // swift film.swift --sheet <in.mp4> <out.png>      two pictures a second, side by side, to look the whole video over
@@ -123,13 +145,17 @@ func sheet(_ film: URL, _ out: URL) async throws {
 }
 
 let given = CommandLine.arguments.dropFirst().map { $0 }
-let looking = given.first == "--sheet"
-guard given.count >= 3, looking || Double(given[1]) != nil else { stop("film.swift <page.html> <seconds> <out.mp4> [music]") }
+let looking = given.first == "--sheet", drafting = given.first == "--stills"
+guard given.count >= 3, looking || drafting || Double(given[1]) != nil else { stop("film.swift <page.html> <seconds> <out.mp4> [music]") }
 NSApplication.shared.setActivationPolicy(.prohibited)       // no icon in the Dock
 Task { @MainActor in
     do {
         if looking {
             try await sheet(URL(fileURLWithPath: given[1]), URL(fileURLWithPath: given[2]))
+            exit(0)
+        }
+        if drafting {
+            try await stills(URL(fileURLWithPath: given[1]), URL(fileURLWithPath: given[2]), given.dropFirst(3).compactMap(Double.init))
             exit(0)
         }
         try await film(URL(fileURLWithPath: given[0]), Double(given[1])!, URL(fileURLWithPath: given[2]), given.count > 3 ? URL(fileURLWithPath: given[3]) : nil)

@@ -214,7 +214,7 @@ In a folder with screenshots:
 
 Only want a video? Type `/framed:video` for the calm one or `/framed:ad` for the ad.
 
-It shows you the screens and the lines first. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`.
+In a few seconds it opens one picture with everything, so you see it before you decide. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`.
 
 ### What you need
 
