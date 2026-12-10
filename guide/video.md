@@ -1,0 +1,54 @@
+# The video and the ad
+
+## Is it set up?
+
+Already done if `sh -c 'ls -d ~/.aso-voice/venv/bin/python ~/.aso-voice/node_modules/.bin/hyperframes ~/.aso-voice/hf/hub/*/snapshots/*/voices/af_heart.pt ~/.cache/hyperframes/chrome/chrome-headless-shell/* 2>/dev/null; true'`
+finds all four. If not, read `setup-video.md` in this folder, say what it needs and how large it is, and ask.
+
+## Calm video or ad
+
+`ASO video` is calm: the headlines light up word by word above a phone that stands still. `ASO ad` is made to stop someone who
+scrolls: an opening question, words that jump in, and the part that matters pops out of the phone. Ask which one the user
+wants, or make both; they are different files. If they only say "a video", make the calm one and offer the ad.
+
+## Settings
+
+- `focus`, per slide, only for `ASO ad`: the part of the capture the headline is about, as [left, top, right, bottom],
+  each from 0 to 1. It pops out of the phone, larger, while the line is read. Look at the capture and take one whole
+  card, chart or group of buttons, with a little space around it and nothing cut through. Wide and low gets largest, but a whole card comes first.
+  Cut it out and look before you render, for example for [0.04, 0.18, 0.96, 0.42]:
+  `ffmpeg -i marketing/raw/home.png -vf "crop=iw*(0.96-0.04):ih*(0.42-0.18):iw*0.04:ih*0.18" -frames:v 1 -y "$TMPDIR/focus.png"`.
+- `video.hook`, only for `ASO ad`: the opening line, read aloud over big letters before the first slide. See "An ad that sells" below.
+  It is for the base language; for more, write `{"en-US": "...", "es-ES": "..."}`.
+- `video.name` and `video.icon` (path to the icon PNG, from the project folder) add an end card that says "On the App
+  Store". Leave both out if the app is not live there. Without the icon the app's name is never said or shown, so if you
+  cannot find it, ask the user for it.
+  The video shows the first phone in `devices`; if that is `android`, the card says "On Google Play".
+- `video.music`: optional quiet audio file the user has the rights to, at least as long as the video.
+- `video.voice`: who speaks. One name for the base language, e.g. `am_michael`, or one per
+  language: `{"en-US": "am_michael", "es-ES": "em_alex"}`. Without it a woman speaks.
+
+If the user names a voice or says "a man's voice", set `video.voice` and go on (a man in English: `am_michael`). When you show the lines,
+say in one sentence which voice it will be and that they can have another one or hear samples. Do not make them choose.
+Any other voice, samples or a language: read `voice.md` in this folder first.
+
+## An ad that sells
+
+People decide in the first two seconds, so build it like an ad and not like a tour:
+
+- `hook`: the moment in which someone needs this app, in their own words, as a question of at most 7 words. "Who paid last
+  time?", not "Discover our new app". Write a new one, do not reuse this example. It may not promise anything the app does not do.
+- The first slide answers the hook, also when that is a dark screen. Then one thing per slide, the strongest first. Three or four slides are enough.
+- Headlines say what the user gets ("Know who paid what"), not what the app has ("Expense list").
+- Give every slide a `focus`, so the part that proves the line is large enough to read on a phone.
+- The end card (`name` and `icon`) says where to get it.
+
+Show the hook and the parts you picked together with the headlines, before the user's yes.
+
+## Look and listen
+
+For the ad, check that every `focus` shows a whole part of the screen. For each video you made, look at
+`ffmpeg -i marketing/video/video.mp4 -vf "fps=2,scale=200:-1,tile=10x5" -frames:v 1 -y "$TMPDIR/check.png"` (the ad is `ad.mp4`). You cannot hear it, but macOS 26 can: at the end
+the command prints `CHECK THE VOICE` for each line that it heard differently, or says why the voice was not checked. Tell the
+user which lines, as a question and not as an error: it only compares text. Some are fine ("nights" heard as "Knights", "why" as "Y", a
+made-up app name), and a word said wrongly but spelled the same gets through. So always ask the user to listen.

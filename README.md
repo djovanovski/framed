@@ -242,7 +242,7 @@ It is a few small commands, and you can run them yourself: clone this repo and u
 | `aso video es-ES` | makes it in Spanish, from your Spanish headlines |
 | `aso ad` | makes the ad, with the opening question and the zooms |
 
-The whole guide the agent follows is one file, [`SKILL.md`](SKILL.md). How the tool is built is in [`docs/internals.md`](docs/internals.md).
+The agent follows [`SKILL.md`](SKILL.md), and reads a file in [`guide/`](guide) only when it needs it. How the tool is built is in [`docs/internals.md`](docs/internals.md).
 
 ## Questions
 
@@ -254,6 +254,9 @@ No. It makes files. You look at them, and you upload them.
 
 **Can I change a line, a colour or the voice later?**
 Yes. Say it, and it makes the pictures again in seconds, and the video in a minute or two.
+
+**How many tokens does it use?**
+In our test, an ad from four screenshots filled about 70,000 tokens of Claude's context by the end. Half of that is Claude Code itself, before Framed starts. At Anthropic's API prices that was less than one dollar with Opus. On a Claude plan it counts towards your normal limits. A big project, more plugins or more changes use more. Making the pictures, the video and the voice uses no tokens, that happens on your Mac.
 
 **What if Apple changes the sizes?**
 Update Framed. Can't wait for that? Tell your agent: it reads the new size on Apple's page, puts it in your settings, and everything grows with it.

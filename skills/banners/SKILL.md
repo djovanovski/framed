@@ -9,12 +9,13 @@ disable-model-invocation: true
 
 Make the two wide pictures, `ASO banners`, and no store pictures and no video. The user said: $ARGUMENTS
 
-`${CLAUDE_PLUGIN_ROOT}/SKILL.md` has the rules, the settings and the commands. Read it first, on its own with your Read tool. All of its rules count here too,
+Read these two first, together, with your Read tool: `${CLAUDE_PLUGIN_ROOT}/SKILL.md` (the rules, the settings and the commands; all of its
+rules count here too) and `${CLAUDE_PLUGIN_ROOT}/guide/banners.md`. Any other file in `guide/` only if you need it,
 and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 
 1. Use the `marketing/aso.json`, captures and headlines that are there. Make only what is missing (sections 2 to 4). You may
    write the settings as a draft before the user's yes.
-2. Choose the headline and up to three screens, as in "Header and search picture" in section 5.
+2. Choose the headline and up to three screens.
 3. Show the user the headline and the screens, and wait for their yes. One yes is enough.
 4. Run `ASO banners`, look at both pictures and at their safe areas, and fix what is wrong.
 5. Say where they are, and where they go in App Store Connect.

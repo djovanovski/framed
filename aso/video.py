@@ -310,17 +310,17 @@ def tools(voice):
     hyper = os.path.expanduser(os.environ.get("HYPERFRAMES", str(home / "node_modules/.bin/hyperframes")))
     for what, path in (("voice environment", home / "venv/bin/python"), ("HyperFrames", pathlib.Path(hyper))):
         if not path.exists():
-            sys.exit("no %s at %s -- see 'Set up video' in SKILL.md" % (what, path))
+            sys.exit("no %s at %s -- see guide/setup-video.md" % (what, path))
     cache = pathlib.Path(os.environ.get("HYPERFRAMES_CACHE_DIR", "~/.cache/hyperframes")).expanduser()
     if not (os.environ.get("HYPERFRAMES_BROWSER_PATH") or list(cache.glob("chrome/chrome-headless-shell/*"))):
-        sys.exit("HyperFrames has no browser yet, and would download it without asking -- see 'Set up video' in SKILL.md")
+        sys.exit("HyperFrames has no browser yet, and would download it without asking -- see guide/setup-video.md")
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg is not installed (brew install ffmpeg)")
     if not re.match(r"[a-z][fm]_\w+$", voice):
         sys.exit("video.voice %r is not a Kokoro voice, e.g. af_heart or bf_emma" % voice)
     model = home / "hf/hub/models--hexgrad--Kokoro-82M"
     if not (model / "refs/main").exists():
-        sys.exit("no voice model in %s -- see 'Set up video' in SKILL.md" % model)
+        sys.exit("no voice model in %s -- see guide/setup-video.md" % model)
     version = (model / "refs/main").read_text()     # Kokoro looks in this one only, so another voice has to join it
     parts = [p for p in ("config.json", "kokoro-v1_0.pth", "voices/%s.pt" % voice) if not (model / "snapshots" / version / p).exists()]
     if parts:

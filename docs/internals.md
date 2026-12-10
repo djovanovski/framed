@@ -14,7 +14,8 @@ export PATH="$HOME/framed/bin:$PATH"
 
 ```
 .claude-plugin/         what `/plugin install` reads
-SKILL.md                the guide an agent follows, and the best place to learn the settings
+SKILL.md                the short guide an agent follows, with the main settings
+guide/                  the rest of it, one file per job, read only when needed
 skills/*/SKILL.md       `/framed:video`, `/framed:ad` and `/framed:banners`, one thing and nothing else; they send the agent to the guide above
 bin/aso                 the commands
 aso/config.py           finds and loads the app's marketing/aso.json
