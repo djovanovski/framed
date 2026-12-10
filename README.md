@@ -45,13 +45,11 @@ There are two kinds of video. Click one to play it with sound.
 <p align="center">
   <a href="assets/video.mp4"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/video.png">
-    <img src="assets/video.webp" width="360" alt="The calm video. The headline lights up word by word above a phone that stands still and shows the app. It ends on the app's icon, name and store.">
-  </picture></a>
+    <img src="assets/video.webp" width="360" alt="The calm video. The headline lights up word by word above a phone that stands still and shows the app. It ends on the app's icon, name and store."></picture></a>
   &nbsp;&nbsp;
   <a href="assets/ad.mp4"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/ad.png">
-    <img src="assets/ad.webp" width="360" alt="The ad. It opens with a question in big letters. Then the words jump in as they are spoken, the phone swings in, and the part of the screen they are about pops out of it, larger. It ends on the app's icon and name above three phones.">
-  </picture></a>
+    <img src="assets/ad.webp" width="360" alt="The ad. It opens with a question in big letters. Then the words jump in as they are spoken, the phone swings in, and the part of the screen they are about pops out of it, larger. It ends on the app's icon and name above three phones."></picture></a>
 </p>
 
 | | Calm | Ad |
