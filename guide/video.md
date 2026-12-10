@@ -3,7 +3,14 @@
 ## Is it set up?
 
 Already done if `sh -c 'ls -d ~/.aso-voice/venv/bin/python ~/.aso-voice/node_modules/.bin/hyperframes ~/.aso-voice/hf/hub/*/snapshots/*/voices/af_heart.pt ~/.cache/hyperframes/chrome/chrome-headless-shell/* 2>/dev/null; true'`
-finds all four. If not, read `setup-video.md` in this folder, say what it needs and how large it is, and ask.
+finds all four. If not, read `setup-video.md` in this folder, check with
+`which node ffmpeg uv; true` what else is missing, and ask in two to four short sentences, like this:
+
+> For the video I need to install a free voice and a video maker, plus ffmpeg. It is about 1.3 GB, once, and it all stays on your Mac.
+> The voice will speak English. Is it all right to install this, and do you want the calm video or the ad?
+
+Name only what is missing, and leave out a question they already answered. If the app's language has no voice (see `voice.md`), say so here: the
+video would be in English, with English screenshots. Keep folder names, versions and commands for when they ask.
 
 ## Calm video or ad
 

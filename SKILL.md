@@ -32,6 +32,8 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
 - Ask before downloading or installing anything, and say the size.
 - Never type, read or ask for a password, and never buy anything.
 - Never ask for App Store keys. Framed does not upload: the user does that.
+- Talk to the user in short, plain sentences: what you need from them, and one question at a time where you can. No settings names, file paths or
+  commands unless they help the user or the user asks.
 - Never post or commit unless the user asks for it.
 - If `marketing/aso.json` already exists, read it and change only what was asked. A new project has none yet.
   See what is there with exactly `ls -a . marketing marketing/raw 2>/dev/null; true`, and open the file only if it is listed. Do not add a
