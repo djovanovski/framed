@@ -280,6 +280,8 @@ Update Framed. Can't wait for that? Tell your agent: it reads the new size on Ap
 **Why a cat?**
 Cats climb into anything that looks like a frame.
 
+Questions or ideas, or want to show what you made? Ask in [Discussions](https://github.com/djovanovski/framed/discussions).
+
 Found a bug, or want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
