@@ -20,7 +20,7 @@ PHONE = {"a": dict(x=.72, top=.19, w=.74, turn=-9, z=2),
 LOOKS = {"circles": "abc", "hills": "ud"}
 HILL = dict(y=.57, high=.12, back=.06)      # its middle, how far it goes up and down, and how much higher the paler one behind is
 HILL_ART = dict(w=.34, z=3)                 # on every cut, standing on the hill
-CIRCLE = {"a": dict(x=.22, y=.13, r=.46, z=1, colour=0),
+CIRCLE = {"a": dict(x=.20, y=.62, r=.42, z=1, colour=0),     # under the headline, never behind it
           "b": dict(x=.5, y=.98, r=.42, z=4, colour=1)}
 # where the app's own art goes (`shots.art`, transparent PNG or SVG), on every "a" and "b" slide, taking turns
 ART = {"a": dict(x=.12, y=.83, w=.44, z=1),
