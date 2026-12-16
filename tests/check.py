@@ -82,6 +82,12 @@ with tempfile.TemporaryDirectory() as d:
     with wave.open(str(pathlib.Path(d) / "x.wav")) as f:
         pcm = array.array("h", f.readframes(f.getnframes()))
     assert f.getnframes() == 2 * sound.RATE and max(map(abs, pcm)) <= 32767 * .5 + 1 and pcm[0] == 0
+# the App Store's own video: Apple's size, only the screens (no phone, no end card), a dissolve, longer scenes when it is too short
+store, slow, none = video.compose(clips, ["a.png", "b.png"], theme, app_store=True, pad=1.5)
+assert 'data-width="886" data-height="1920"' in store and 'class="phone"' not in store and "On the App Store" not in store and none == []
+assert 'tl.from("#s1",{opacity:0' in store and 'tl.from("#s0",{opacity:0' not in store and abs(slow - total - 3) < 1e-6
+assert 'data-width="1920" data-height="886"' in video.compose(clips, ["a.png", "b.png"], theme, app_store=True, wide=True)[0]
+assert video.moments(clips, 1.5)[0] == video.moments(clips)[0] + 1.5
 # the enlarged part starts exactly on its place on the phone, stays in the picture and is never smaller than on the phone
 for wide, tall in ((False, 2.17), (False, 1.78), (True, .46)):
     for box in ([0, 0, 1, 1], [.04, .6, .96, .86], [.7, .9, 1, 1], [0, 0, .2, .05]):

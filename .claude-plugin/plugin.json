@@ -6,6 +6,6 @@
   "homepage": "https://github.com/djovanovski/framed",
   "repository": "https://github.com/djovanovski/framed",
   "license": "MIT",
-  "keywords": ["app-store", "google-play", "screenshots", "video", "text-to-speech"],
-  "skills": ["./", "./skills/video", "./skills/ad", "./skills/banners"]
+  "keywords": ["app-store", "app-preview", "google-play", "screenshots", "video", "text-to-speech"],
+  "skills": ["./", "./skills/video", "./skills/ad", "./skills/banners", "./skills/app-preview"]
 }

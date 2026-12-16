@@ -10,8 +10,10 @@
     aso video [locale] [slides...]
                                   voiced video from the headlines, e.g. aso video es-ES 1 2 5
     aso ad [locale] [slides...]   the same as a video ad: opening question, jumping words, zooms
+    aso app-preview [locale] [slides...]
+                                  the App Store's own video: only the app's screens, 886x1920, 15 to 30 seconds
     aso shots preview             all of it in one small picture; nothing in the project changes.
-                                  The same for panorama, banners, video and ad, e.g. aso ad preview es-ES
+                                  The same for panorama, banners, video, ad and app-preview, e.g. aso ad preview es-ES
     aso raw [locales...]          where the raw captures are, and what is missing
     aso config                    show aso.json and where it came from
 
@@ -103,6 +105,12 @@ def cmd_video(cfg, args):
     return 0
 
 
+def cmd_app_preview(cfg, args):
+    _require_shots(cfg, "aso app-preview")
+    video.run(cfg, args, app_store=True)
+    return 0
+
+
 def cmd_ad(cfg, args):
     _require_shots(cfg, "aso ad")
     video.run(cfg, args, ad=True)
@@ -116,7 +124,7 @@ def cmd_snap(cfg, args):
 
 
 COMMANDS = {"snap": cmd_snap, "shots": cmd_shots, "panorama": cmd_panorama, "banners": cmd_banners,
-            "raw": cmd_raw, "video": cmd_video, "ad": cmd_ad,
+            "raw": cmd_raw, "video": cmd_video, "ad": cmd_ad, "app-preview": cmd_app_preview,
             "config": cmd_config}
 
 

@@ -1,6 +1,6 @@
 ---
 name: framed
-description: Make App Store and Google Play screenshots and a short voiced promo video for an iPhone, iPad or Android app, from the Simulator, an Android device or existing screenshots. Use when the user asks for App Store screenshots, store pictures, an App Store header or search results picture, a Google Play feature graphic or banner, a promo video, an app video with a voice, or asks for Framed. Runs on the user's own Mac with a free local voice (Kokoro); no API key needed.
+description: Make App Store and Google Play screenshots and a short voiced promo video for an iPhone, iPad or Android app, from the Simulator, an Android device or existing screenshots. Use when the user asks for App Store screenshots, store pictures, an App Store header or search results picture, a Google Play feature graphic or banner, an App Store app preview video, a promo video, an app video with a voice, or asks for Framed. Runs on the user's own Mac with a free local voice (Kokoro); no API key needed.
 ---
 
 # Framed: store pictures and a voiced video
@@ -17,7 +17,7 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
 | The user wants, or you are about to | Read |
 |---|---|
 | Store pictures, iPhone Duo, an app that runs sideways, upload help | `guide/pictures.md` |
-| A video or an ad | `guide/video.md` |
+| A video, an ad or the App Store's own video (App Preview) | `guide/video.md` |
 | The App Store header or search picture, the Google Play feature graphic | `guide/banners.md` |
 | Open the app and take screenshots | `guide/capture.md` |
 | Another language | `guide/languages.md` |
@@ -116,6 +116,7 @@ ASO panorama         # joined-up pictures, into marketing/screenshots-panorama/e
 ASO banners          # header.png and search.png, for Android feature.png, into marketing/screenshots-banners/en-US
 ASO video            # the calm one, marketing/video/video.mp4
 ASO ad               # the ad, marketing/video/ad.mp4
+ASO app-preview      # the App Store's own video, marketing/video/app-preview.mp4
 ASO video 1 3 5      # only those slides, the same for ASO ad
 ASO video es-ES      # in Spanish, see `guide/languages.md`, the same for ASO ad
 ```

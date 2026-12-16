@@ -50,6 +50,20 @@ If the user names a voice or says "a man's voice", set `video.voice` and go on (
 say in one sentence which voice it will be (or that there is none) and that they can have another one or hear samples. Do not make them choose.
 Any other voice, samples or a language: read `voice.md` in this folder first.
 
+## The App Store's own video
+
+`ASO app-preview` makes an App Preview, the video on the App Store page. Apple's rules make it different from the ad:
+
+- Only what is in the app: each screen fills the whole picture, with its line on top. No phone, no circles, no opening question, no end card.
+  Apple allows text and a voice over it, and music. Leave prices out of the lines.
+- 886x1920 (1920x886 for a sideways app), the size for every iPhone. 15 to 30 seconds: shorter, and each screen stays longer; longer, and it
+  stops and asks for fewer slides. 3 to 6 slides is about right.
+- A dissolve between the screens, so nothing looks like a feature the app does not have.
+- Calm by default, and no whoosh.
+- Apple wants "video screen captures of the app". These are still screenshots that slowly move, which App Review usually accepts, but
+  say so to the user: a recording of the app in use is safer, and Framed does not make one yet.
+- Google Play has no video of its own: it shows a YouTube link. For Android, make the ad or the calm video and put that on YouTube.
+
 ## Tone, music and sounds
 
 The tone sets the music, the sounds and, in the ad, how the words and phones move. Framed makes the music and the sounds itself,

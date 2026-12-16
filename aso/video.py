@@ -26,6 +26,10 @@ Optional `video` section in aso.json:
 For `aso ad` a slide in `shots.slides` can have `focus`: [left, top, right, bottom], the part of its capture to
 show larger, each from 0 to 1.
 
+`aso app-preview` is the App Store's own video (App Previews): only the app's screens, full size, each line on top of its
+screen, a dissolve between them, no phone and no end card. 886x1920 (1920x886 for a sideways app), 15 to 30 seconds,
+into app-preview.mp4. Apple's rules: developer.apple.com/help/app-store-connect/reference/app-preview-specifications
+
 `aso video es-ES` reads that locale's headlines, into video-es-ES.mp4. At the end macOS
 listens to the voice (aso/ear.swift) and the lines it heard differently are listed.
 """
@@ -53,8 +57,8 @@ LANGUAGES = {
 
 TEMPLATE = """<!doctype html><html><head><meta charset="utf-8">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><style>%(face)s
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
-#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:%(bg)s;color:%(fg)s;font-family:%(font)s}
+html,body{margin:0;width:%(w)dpx;height:%(h)dpx;overflow:hidden}
+#root{position:relative;width:%(w)dpx;height:%(h)dpx;overflow:hidden;background:%(bg)s;color:%(fg)s;font-family:%(font)s}
 .glow{position:absolute;left:-160px;top:-420px;width:1400px;height:1100px;background:radial-gradient(closest-side,rgba(%(glow)s,.13),rgba(%(glow)s,0))}
 .scene{position:absolute;inset:0;text-align:center}
 .head{position:absolute;left:80px;right:80px;top:130px;height:270px;display:flex;align-items:center;justify-content:center;
@@ -70,7 +74,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
 .end .name{font-size:104px;font-weight:800;letter-spacing:-.02em}
 .end .store{font-size:46px;font-weight:700;padding:26px 54px;border-radius:60px;background:%(accent)s;color:%(on_accent)s}
 %(more)s</style></head><body>
-<div id="root" class="%(shape)s" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="%(total).3f"><div class="glow"></div>%(blobs)s
+<div id="root" class="%(shape)s" data-composition-id="root" data-width="%(w)d" data-height="%(h)d" data-start="0" data-duration="%(total).3f"><div class="glow"></div>%(blobs)s
 %(body)s
 </div><script>
 const tl=gsap.timeline({paused:true});
@@ -89,6 +93,14 @@ AD = """.ad .w{display:inline-block;opacity:1}.ad .first .w{opacity:.62}.ad .hoo
 .tall .end{justify-content:flex-start;padding-top:220px;box-sizing:border-box}
 .ad .end .phone{width:406px;border-radius:66px}.ad .end .phone img{width:100%%;height:auto;border-radius:54px}
 """
+
+
+STORE = """.store .screen{position:absolute;inset:0;width:100%%;height:100%%;object-fit:cover;transform-origin:50%% 65%%}
+.store .head{top:0;left:0;right:0;height:auto;padding:130px 70px 150px;font-size:78px;background:linear-gradient(%(bg)s 68%%,transparent)}
+.store.wide .head{padding:60px 200px 110px;font-size:64px}
+"""
+PREVIEW_SIZE = {False: (886, 1920), True: (1920, 886)}      # App Previews for every iPhone, upright and sideways
+PREVIEW_SECONDS = (15, 30)
 
 
 def language(locale):
@@ -262,6 +274,28 @@ def calm_scenes(clips, images, theme, icon, name, store):
     return body, js, t, hits
 
 
+def store_scenes(clips, images, theme, pad=0.0):
+    """The scenes of `aso app-preview`: only the app's own screens, full size, the line on top, a dissolve between them.
+    `pad` seconds more on each, so the whole is long enough for the App Store."""
+    body, js, t = [], [], 0.0
+    for i, clip in enumerate(clips):
+        length, at, last = LEAD + clip["seconds"] + TAIL + pad, t + LEAD, i == len(clips) - 1
+        inner = '<img class="screen" src="%s"><div class="head"><div>%s</div></div>' % (images[i], " ".join(
+            '<span class="w" id="w%d_%d">%s</span>' % (i, k, html.escape(w)) for k, (w, _, _) in enumerate(clip["words"])))
+        for k, (_, a, b) in enumerate(clip["words"]):
+            js.append('tl.to("#w%d_%d",{opacity:1,color:"%s",duration:.08},%.3f);' % (i, k, theme["accent"], at + a))
+            js.append('tl.to("#w%d_%d",{color:"%s",duration:.25},%.3f);' % (i, k, theme["fg"], at + b))
+        js.append('tl.fromTo("#s%d .screen",{scale:1},{scale:1.04,duration:%.3f,ease:"none"},%.3f);' % (i, length + .5, t))
+        if i:       # the first frame is the poster, so it does not fade in
+            js.append('tl.from("#s%d",{opacity:0,duration:.5,ease:"sine.inOut"},%.3f);' % (i, t))
+        body.append('<div id="s%d" class="scene clip" style="z-index:%d" data-start="%.3f" data-duration="%.3f">%s</div>' % (
+            i, i + 1, t, length + (0 if last else .5), inner))       # stays under the next one while that fades in
+        if clip.get("src"):
+            body.append('<audio id="a%d" src="%s" data-start="%.3f" data-duration="%.3f"></audio>' % (i, clip["src"], at, clip["seconds"]))
+        t += length
+    return body, js, t, []
+
+
 def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone="playful"):
     """The scenes of `aso ad`, the same way. With `hook` the first clip is the opening line."""
     body, js, t, hits, m = [], [], 0.0, [], MOTION[tone]
@@ -328,11 +362,13 @@ def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone="
     return body, js, t, hits
 
 
-def compose(clips, images, theme, icon=None, name=None, sounds=(), store="On the App Store", wide=False, ad=False, hook=False, focus=None, tone="playful"):
+def compose(clips, images, theme, icon=None, name=None, sounds=(), store="On the App Store", wide=False, ad=False, hook=False, focus=None, tone="playful",
+            app_store=False, pad=0.0):
     """The HyperFrames page, its length and when the sound effects go. Clips beyond the images are the end card; `ad`, `hook`, `focus`
     and `tone` are for `aso ad`. `focus`: {image number: (box, height by width)}. `sounds`: [(src, volume)] that play from the start.
-    Pure, so it can be tested."""
-    body, js, t, hits = (ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone) if ad
+    `app_store`: the App Store's own video, `pad` seconds longer each scene. Pure, so it can be tested."""
+    body, js, t, hits = (store_scenes(clips, images, theme, pad) if app_store
+                         else ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone) if ad
                          else calm_scenes(clips, images, theme, icon, name, store))
     for k, (src, volume) in enumerate(sounds):
         body.append('<audio id="bed%d" src="%s" data-start="0" data-duration="%.3f" data-volume="%s" data-fade-out="1.2"></audio>' % (k, src, t, volume))
@@ -343,11 +379,14 @@ def compose(clips, images, theme, icon=None, name=None, sounds=(), store="On the
         face = '@font-face{font-family:"aso-ui";src:local("aso-ui")}'
         theme = dict(theme, font="aso-ui,system-ui," + theme["font"])
     more = blobs = ""
-    if ad:
+    if app_store:
+        more = STORE % theme
+    elif ad:
         more = AD % theme
         blobs = "".join('<div class="blob" id="b%d" style="background:%s"></div>' % (i, c) for i, c in enumerate(
             (config.listed(theme.get("shapes") or []) or ["rgba(%s,.1)" % shots._rgb(theme["accent"])] * 2) * 2) if i < 2)
-    return TEMPLATE % dict(theme, shape=("wide" if wide else "tall") + (" ad" if ad else ""), more=more, blobs=blobs, face=face, glow=shots._rgb(theme["accent"]), on_accent=ink(theme["accent"]), total=t, body="\n".join(body), js="\n".join(js)), t, hits
+    return TEMPLATE % dict(theme, shape=("wide" if wide else "tall") + (" store" if app_store else " ad" if ad else ""),
+                           w=PREVIEW_SIZE[wide][0] if app_store else 1080, h=PREVIEW_SIZE[wide][1] if app_store else 1920, more=more, blobs=blobs, face=face, glow=shots._rgb(theme["accent"]), on_accent=ink(theme["accent"]), total=t, body="\n".join(body), js="\n".join(js)), t, hits
 
 
 def tools(voice):
@@ -440,11 +479,11 @@ def speak(home, assets, voice, lines):
     return clips
 
 
-def moments(clips):
+def moments(clips, pad=0.0):
     """A time for each scene when everything is in its place, just before it leaves."""
     out, t = [], 0.0
     for c in clips:
-        t += LEAD + c["seconds"] + TAIL
+        t += LEAD + c["seconds"] + TAIL + pad
         out.append(t - .25)
     return out
 
@@ -472,15 +511,18 @@ def film(*args):
     print(done.stdout, end="")
 
 
-def louder(raw, part):
-    done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "copy", "-af",
-                           "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
+def louder(raw, part, app_store=False):
+    # the App Store wants H.264 High up to level 4.0 at 10 to 12 Mbps, and stereo AAC at 256 kbps
+    picture = ["-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-b:v", "11M", "-maxrate", "12M", "-bufsize", "24M",
+               "-r", "30", "-pix_fmt", "yuv420p"] if app_store else ["-c:v", "copy"]
+    done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw)] + picture + ["-af",
+                           "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "256k" if app_store else "160k",
                            "-movflags", "+faststart", str(part)])
     if done.returncode:
         sys.exit("ffmpeg could not finish the video, its message is above")
 
 
-def run(cfg, args, ad=False):
+def run(cfg, args, ad=False, app_store=False):
     base = cfg.base_locale
     args = list(args)
     draft = "preview" in args
@@ -494,6 +536,8 @@ def run(cfg, args, ad=False):
     voice = None if quiet else voice_for(cfg, locale)
     joined = LANGUAGES.get(locale.split("-")[0], (None, None, "&"))[2]
     every, theme = slides(cfg, locale)
+    if app_store and phone(cfg) == "android":
+        sys.exit("Google Play shows a YouTube video, not its own: make `aso ad` or `aso video` and put that on YouTube")
     if not shots.is_hex(theme["accent"]):
         sys.exit("aso video needs the accent colour as hex, e.g. #FFD27A, not %s" % theme["accent"])
     numbers = list(numbers or config.listed(cfg.get("video", "slides", default=range(1, min(TYPICAL, len(every)) + 1))))
@@ -507,7 +551,7 @@ def run(cfg, args, ad=False):
     silent = [str(n) for n, (h, _) in zip(numbers, chosen) if not spoken(h, joined)]
     if silent:
         sys.exit("no headline to read on slide %s" % ", ".join(silent))
-    icon = cfg.path_for("video", "icon", default=None)
+    icon = None if app_store else cfg.path_for("video", "icon", default=None)       # an App Preview shows only the app
     name = cfg.get("video", "name") if icon else None
     music = cfg.get("video", "music", default=None)
     built = music is None                   # not set: music made here
@@ -519,7 +563,7 @@ def run(cfg, args, ad=False):
     kinds = sound.EFFECTS if wanted is True else [] if wanted is False else config.listed(wanted)
     if set(kinds) - set(sound.EFFECTS):
         sys.exit("video.sounds: true, false or some of %s, not %s" % (", ".join(sound.EFFECTS), json.dumps(wanted)))
-    effects = bool(kinds)
+    effects = bool(kinds) and not app_store       # one dissolve after another: nothing to whoosh
     missing = [str(p) for p in [c for _, c in chosen] + [icon, music] if p and not pathlib.Path(p).exists()]
     if missing:
         sys.exit("missing: " + ", ".join(missing))
@@ -530,8 +574,8 @@ def run(cfg, args, ad=False):
     store = end_card(cfg, locale)
     lines = [spoken(hook, joined)] * bool(hook) + [spoken(h, joined) for h, _ in chosen] + (["%s %s" % (spoken(name, joined), spoken(store))] if icon else [])
     out = cfg.path_for("video", "out", default="marketing/video/video.mp4")
-    if ad:
-        out = out.with_name("ad" + out.suffix)
+    if ad or app_store:
+        out = out.with_name(("ad" if ad else "app-preview") + out.suffix)
     if locale != base:
         out = out.with_name("%s-%s%s" % (out.stem, locale, out.suffix))
 
@@ -540,6 +584,12 @@ def run(cfg, args, ad=False):
         assets = tmp / "assets"
         assets.mkdir()
         clips = [read_along(line) for line in lines] if quiet or draft else speak(home, assets, voice, lines)
+        pad, total = 0.0, sum(LEAD + c["seconds"] + TAIL for c in clips)
+        if app_store:
+            least, most = PREVIEW_SECONDS
+            if total > most - .2:
+                sys.exit("an App Preview is %d seconds at most, this is %.1f: use fewer slides or shorter lines" % (most, total))
+            pad = max(0.0, least + .3 - total) / len(clips)        # too short: each screen stays a little longer
 
         def asset(path, stem):
             return "assets/" + pathlib.Path(shutil.copy(str(path), str(assets / (stem + pathlib.Path(path).suffix)))).name
@@ -547,15 +597,16 @@ def run(cfg, args, ad=False):
         beds = ([(asset(music, "music"), 1 if quiet else .12)] if music else [("assets/music.wav", 1)] if built else []) + [("assets/sfx.wav", 1)] * effects
         page, seconds, hits = compose(clips, [asset(c, "img%d" % i) for i, (_, c) in enumerate(chosen)], theme,
                                       icon=icon and asset(icon, "icon"), name=name, sounds=beds, store=store, wide=sideways(cfg), ad=ad, hook=bool(hook),
-                                      focus={i: (box, high / float(w)) for i, (box, (w, high)) in enumerate(zip(boxes, sizes)) if box and w}, tone=tone)
+                                      focus={i: (box, high / float(w)) for i, (box, (w, high)) in enumerate(zip(boxes, sizes)) if box and w}, tone=tone,
+                                      app_store=app_store, pad=pad)
         (tmp / "index.html").write_text(page, encoding="utf-8")
         if built and not draft:     # under a voice it is a quiet bed; without one, it is the sound
             sound.write(assets / "music.wav", sound.music(seconds, tone), .7 if quiet else .07)
         if effects and not draft:
             sound.write(assets / "sfx.wav", sound.effects(seconds, [h for h in hits if h[1] in kinds], tone), .45 if quiet else .3)
         if draft:
-            film("--stills", tmp / "index.html", tmp, *["%.3f" % t for t in moments(clips)])
-            return preview.show(cfg, "ad" if ad else "video", [tmp / ("still%d.png" % i) for i in range(len(clips))])
+            film("--stills", tmp / "index.html", tmp, *["%.3f" % t for t in moments(clips, pad)])
+            return preview.show(cfg, "app-preview" if app_store else "ad" if ad else "video", [tmp / ("still%d.png" % i) for i in range(len(clips))])
         print("rendering, this takes a minute or two ...", flush=True)
         if quiet:
             film(tmp / "index.html", "%.3f" % seconds, tmp / "raw.mp4", *[tmp / src for src, _ in beds])
@@ -567,7 +618,7 @@ def run(cfg, args, ad=False):
             if quiet:
                 shutil.copy(str(tmp / "raw.mp4"), str(part))
             else:
-                louder(tmp / "raw.mp4", part)
+                louder(tmp / "raw.mp4", part, app_store)
             os.replace(str(part), str(out))
         finally:
             part.unlink(missing_ok=True)

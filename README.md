@@ -92,6 +92,16 @@ Say the mood, for example `/framed:ad bold`:
 
 Turn any of them off: `/framed:ad without the whoosh`, or `without sounds`. Don't want the music? Say `no music`. Have your own track? Give Framed the file, as long as you have the rights to it. Under a voice the music stays low.
 
+### The App Store's own video
+
+The App Store page can play a video before your pictures, an App Preview. Apple is strict about it, so `/framed:app-preview` makes it differently from the ad:
+
+- Only your app: each screen fills the picture, with its line on top. No phone around it, no end card.
+- 886 × 1920, the size Apple takes for every iPhone, 15 to 30 seconds, with a soft dissolve between screens.
+- The file is the way Apple wants it: H.264, 30 frames a second, stereo sound.
+
+Apple asks for "screen captures of the app". Framed uses your screenshots and moves them slowly, which App Review usually accepts. A recording of the app in use is safer, and Framed can't make one yet. Google Play has no video of its own: it plays a YouTube link, so use the ad there.
+
 ### With or without a voice
 
 The first time, Claude asks which one you want:
@@ -252,6 +262,7 @@ Only want one thing? Type its command, and steer it with a few words:
 /framed:ad calm, with a man's voice, in Spanish
 /framed:video without the whoosh
 /framed:video no music, no voice
+/framed:app-preview
 /framed:banners
 ```
 
@@ -293,6 +304,7 @@ It is a few small commands, and you can run them yourself: clone this repo and u
 | `aso video 1 3 5` | makes the calm video from slides 1, 3 and 5 |
 | `aso video es-ES` | makes it in Spanish, from your Spanish headlines |
 | `aso ad` | makes the ad, with the opening question and the zooms |
+| `aso app-preview` | makes the App Store's own video, 886 × 1920 |
 
 The video settings go in the `video` part of `marketing/aso.json`:
 
@@ -309,7 +321,7 @@ The agent follows [`SKILL.md`](SKILL.md), and reads a file in [`guide/`](guide) 
 | Folder | What it holds |
 |---|---|
 | `SKILL.md` | what your agent reads first: the rules and the commands |
-| `skills/` | the `/framed:ad`, `/framed:video` and `/framed:banners` commands |
+| `skills/` | the `/framed:ad`, `/framed:video`, `/framed:app-preview` and `/framed:banners` commands |
 | `guide/` | the longer parts, read only when needed: pictures, video, banners, screenshots, languages |
 | `bin/aso` and `aso/` | the commands that draw the pictures, make the music and render the videos |
 | `tests/` | the checks, `python3 tests/check.py` |

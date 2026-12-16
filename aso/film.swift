@@ -9,7 +9,8 @@ func stop(_ why: String) -> Never {
     exit(1)
 }
 
-let size = CGSize(width: 1080, height: 1920), fps: Int32 = 30
+var size = CGSize(width: 1080, height: 1920)       // the page's own, see load()
+let fps: Int32 = 30
 
 @MainActor
 func load(_ page: URL) async throws -> WKWebView {
@@ -21,6 +22,11 @@ func load(_ page: URL) async throws -> WKWebView {
         waited += 1
         if waited > 300 { stop("the page did not load in 30 seconds. It needs the internet for one small file, GSAP") }
         try await Task.sleep(nanoseconds: 100_000_000)
+    }
+    let root = try await web.evaluateJavaScript("[+document.querySelector('#root').dataset.width, +document.querySelector('#root').dataset.height]") as? [Double]
+    if let root, root.count == 2, root[0] > 0, root[1] > 0 {       // an App Preview is 886x1920, the others 1080x1920
+        size = CGSize(width: root[0], height: root[1])
+        web.frame = CGRect(origin: .zero, size: size)
     }
     _ = try await web.callAsyncJavaScript("await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode()))",
                                           contentWorld: .page)
@@ -54,7 +60,7 @@ func film(_ page: URL, _ seconds: Double, _ out: URL, _ sounds: [URL]) async thr
         AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
                                     AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
                                     AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2],
-        AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 8_000_000, AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel]])
+        AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 11_000_000, AVVideoProfileLevelKey: AVVideoProfileLevelH264High40]])
     let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: video, sourcePixelBufferAttributes: [
         kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
         kCVPixelBufferWidthKey as String: size.width, kCVPixelBufferHeightKey as String: size.height])
@@ -82,7 +88,7 @@ func film(_ page: URL, _ seconds: Double, _ out: URL, _ sounds: [URL]) async thr
         reader.timeRange = CMTimeRange(start: .zero, duration: length)
         reader.add(pcm)
         let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
-            AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 160_000])
+            AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 256_000])
         writer.add(input)
         sound = (reader, pcm, input)
     }
