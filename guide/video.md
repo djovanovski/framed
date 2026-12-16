@@ -70,3 +70,13 @@ With a voice: you cannot hear it, but macOS 26 can. At the end
 the command prints `CHECK THE VOICE` for each line that it heard differently, or says why the voice was not checked. Tell the
 user which lines, as a question and not as an error: it only compares text. Some are fine ("nights" heard as "Knights", "why" as "Y", a
 made-up app name), and a word said wrongly but spelled the same gets through. So always ask the user to listen.
+
+## Share it
+
+The ad is also the launch video: for the day the app comes out, a new version, or a post about it. When a video is done, write
+`marketing/video/post.txt` next to it, ready to paste under the video on TikTok, Reels, X or LinkedIn:
+
+- One opening line, the `hook` or close to it. Then two or three short lines with what the user gets, from the headlines. Then where to get it:
+  the app's name and the store.
+- Only what the video and the app already say. No hashtag walls, at most three. No emoji unless the user asks.
+- Show it to the user with the video. Never post it: they do that.

@@ -21,3 +21,4 @@ and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
 5. Run `ASO ad preview` and look at it. Fix what is cut off and run it again. When it is right, `open` it on the user's screen, tell them so, list the opening question and the line of each screen in a few words, say which voice will read it or that it has none, and wait for their yes. One yes is enough.
 6. Run `ASO ad`, look at the frames, fix what is cut off, and run it again if needed.
 7. Open the ad for them (`open <file>`), say where it is, show the lines after `CHECK THE VOICE` as a question, and ask the user to listen to it. Without a voice, ask them to watch it.
+8. Write the post text, as in "Share it", and show it to them.

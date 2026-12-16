@@ -62,6 +62,12 @@ There are two kinds of video. Click one to play it with sound.
 
 Both are made from the same four plain screenshots of the demo app, with the commands in this repo. You can add a few words, for example `/framed:ad it is for tired parents`.
 
+### Your launch video
+
+Shipping the app, or a big update? The ad is your launch video. It is vertical, so it fits TikTok, Reels and Shorts, and it ends on your icon and where to get the app.
+
+With it you get `post.txt`: a few short lines to paste under the video, written from the same true headlines. Framed never posts it. You do.
+
 ### With or without a voice
 
 The first time, Claude asks which one you want:
@@ -216,7 +222,7 @@ In a folder with screenshots:
 
 Only want a video? Type `/framed:video` for the calm one or `/framed:ad` for the ad.
 
-In a few seconds it opens one picture with everything, so you see it before you decide. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`.
+In a few seconds it opens one picture with everything, so you see it before you decide. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`, with the text for your post.
 
 ### What you need
 
