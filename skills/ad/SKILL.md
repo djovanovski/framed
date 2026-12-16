@@ -1,7 +1,7 @@
 ---
 name: ad
 description: Make only the video ad for an app, from its screenshots. An opening question, words that jump in, and zooms on the part that matters.
-argument-hint: "[who the app is for, the opening question, a man's or woman's voice, or a language]"
+argument-hint: "[calm, playful or bold, who the app is for, the opening question, a man's or woman's voice, or a language]"
 disable-model-invocation: true
 ---
 

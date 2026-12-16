@@ -66,6 +66,18 @@ Both are made from the same four plain screenshots of the demo app, with the com
 
 Shipping the app, or a big update? The ad is your launch video. It is vertical, so it fits TikTok, Reels and Shorts, and it ends on your icon and where to get the app.
 
+Say the mood: `/framed:ad bold`. There are three:
+
+| Tone | Music | Moves |
+|---|---|---|
+| Calm | slow and soft | gently |
+| Playful | plucked notes, a light beat | the words bounce in |
+| Bold | faster, kick and claps | hard and fast |
+
+Framed makes the music and the sounds itself, on your Mac: a whoosh when a screen comes in, a pop when a part jumps out. No download, and nobody can claim them, so you can post them anywhere. Have your own track? Give Framed the file.
+
+The first frame is the opening question, so it is a good cover where people scroll. It is also saved next to the video as a picture, to upload as the cover.
+
 With it you get `post.txt`: a few short lines to paste under the video, written from the same true headlines. Framed never posts it. You do.
 
 ### With or without a voice
@@ -75,7 +87,7 @@ The first time, Claude asks which one you want:
 | | No voice | With a voice |
 |---|---|---|
 | To install | nothing | 1.3 GB, once. Claude does it for you |
-| You get | the words light up, silent or with your own music | a voice reads them, and the words light up |
+| You get | music, and the words light up | a voice reads them over the music, and the words light up |
 | Languages | any that is written from left to right | English, Spanish, French, Italian, Portuguese (as in Brazil) and Hindi |
 
 You can also say it right away: `/framed:ad without a voice`. The voice is [Kokoro](https://github.com/hexgrad/kokoro). It is free and it runs on your own Mac.
@@ -278,7 +290,7 @@ Yes. Say it, and it makes the pictures again in seconds, and the video in a minu
 In our test, an ad from four screenshots filled about 70,000 tokens of Claude's context by the end. Half of that is Claude Code itself, before Framed starts. At Anthropic's API prices that was less than one dollar with Opus. On a Claude plan it counts towards your normal limits. A big project, more plugins or more changes use more. Making the pictures, the video and the voice uses no tokens, that happens on your Mac.
 
 **Do I have to install the voice?**
-No. Without it you get the same video, silent or with your own music, and the words light up for people to read along.
+No. Without it you get the same video with music, and the words light up for people to read along.
 
 **What if Apple changes the sizes?**
 Update Framed. Can't wait for that? Tell your agent: it reads the new size on Apple's page, puts it in your settings, and everything grows with it.

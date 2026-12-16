@@ -76,7 +76,7 @@ Use your Write tool for it, not the shell.
        "line1": "See your week", "line2": "at a glance", "sub": "Every habit on one screen", "focus": [0.04, 0.18, 0.96, 0.42]}
     ]
   },
-  "video": {"hook": "Lost track again?", "slides": [1, 2, 3, 4]}
+  "video": {"hook": "Lost track again?", "slides": [1, 2, 3, 4], "tone": "playful"}
 }
 ```
 

@@ -1,7 +1,7 @@
 ---
 name: video
 description: Make only the calm video with a voice for an app, from its screenshots. The words light up as they are read; no zooms.
-argument-hint: "[what to show, a man's or woman's voice, or a language]"
+argument-hint: "[calm, playful or bold, what to show, a man's or woman's voice, or a language]"
 disable-model-invocation: true
 ---
 

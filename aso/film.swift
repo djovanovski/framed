@@ -1,4 +1,4 @@
-// swift film.swift <page.html> <seconds> <out.mp4> [music]      the video page as a silent film, with only what macOS has
+// swift film.swift <page.html> <seconds> <out.mp4> [sound]...      the video page as a film without a voice, with only what macOS has
 // WebKit draws each picture, AVFoundation writes the file. The page is the one HyperFrames gets: it has window.__timelines.root,
 // and scenes (.clip) with data-start and data-duration.
 import AVFoundation
@@ -45,7 +45,7 @@ func picture(_ web: WKWebView, at second: Double) async throws -> CGImage {
 }
 
 @MainActor
-func film(_ page: URL, _ seconds: Double, _ out: URL, _ music: URL?) async throws {
+func film(_ page: URL, _ seconds: Double, _ out: URL, _ sounds: [URL]) async throws {
     let web = try await load(page)
     let writer = try AVAssetWriter(outputURL: out, fileType: .mp4)
     writer.shouldOptimizeForNetworkUse = true
@@ -62,15 +62,21 @@ func film(_ page: URL, _ seconds: Double, _ out: URL, _ music: URL?) async throw
 
     var sound: (AVAssetReader, AVAssetReaderOutput, AVAssetWriterInput)?
     let length = CMTime(seconds: seconds, preferredTimescale: 600)
-    if let music {
-        let asset = AVURLAsset(url: music)
-        guard let track = try await asset.loadTracks(withMediaType: .audio).first else { stop("no sound in \(music.lastPathComponent)") }
-        if try await asset.load(.duration) < length { print("WARNING: the music is shorter than the video, so it stops early") }
-        let level = AVMutableAudioMixInputParameters(track: track), mix = AVMutableAudioMix()
-        level.setVolumeRamp(fromStartVolume: 1, toEndVolume: 0, timeRange: CMTimeRange(start: length - CMTime(value: 720, timescale: 600), end: length))
-        mix.inputParameters = [level]
-        let reader = try AVAssetReader(asset: asset)
-        let pcm = AVAssetReaderAudioMixOutput(audioTracks: [track], audioSettings: [
+    if !sounds.isEmpty {      // all of them at once, mixed into one track
+        let mixed = AVMutableComposition(), mix = AVMutableAudioMix()
+        for url in sounds {
+            let asset = AVURLAsset(url: url)
+            guard let track = try await asset.loadTracks(withMediaType: .audio).first else { stop("no sound in \(url.lastPathComponent)") }
+            let have = try await asset.load(.duration)
+            if have < length { print("WARNING: \(url.lastPathComponent) is shorter than the video, so it stops early") }
+            let into = mixed.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)!
+            try into.insertTimeRange(CMTimeRange(start: .zero, duration: min(have, length)), of: track, at: .zero)
+            let level = AVMutableAudioMixInputParameters(track: into)
+            level.setVolumeRamp(fromStartVolume: 1, toEndVolume: 0, timeRange: CMTimeRange(start: length - CMTime(value: 720, timescale: 600), end: length))
+            mix.inputParameters.append(level)
+        }
+        let reader = try AVAssetReader(asset: mixed)
+        let pcm = AVAssetReaderAudioMixOutput(audioTracks: mixed.tracks(withMediaType: .audio), audioSettings: [
             AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 2])
         pcm.audioMix = mix
         reader.timeRange = CMTimeRange(start: .zero, duration: length)
@@ -146,7 +152,7 @@ func sheet(_ film: URL, _ out: URL) async throws {
 
 let given = CommandLine.arguments.dropFirst().map { $0 }
 let looking = given.first == "--sheet", drafting = given.first == "--stills"
-guard given.count >= 3, looking || drafting || Double(given[1]) != nil else { stop("film.swift <page.html> <seconds> <out.mp4> [music]") }
+guard given.count >= 3, looking || drafting || Double(given[1]) != nil else { stop("film.swift <page.html> <seconds> <out.mp4> [sound]...") }
 NSApplication.shared.setActivationPolicy(.prohibited)       // no icon in the Dock
 Task { @MainActor in
     do {
@@ -158,7 +164,7 @@ Task { @MainActor in
             try await stills(URL(fileURLWithPath: given[1]), URL(fileURLWithPath: given[2]), given.dropFirst(3).compactMap(Double.init))
             exit(0)
         }
-        try await film(URL(fileURLWithPath: given[0]), Double(given[1])!, URL(fileURLWithPath: given[2]), given.count > 3 ? URL(fileURLWithPath: given[3]) : nil)
+        try await film(URL(fileURLWithPath: given[0]), Double(given[1])!, URL(fileURLWithPath: given[2]), given.dropFirst(3).map { URL(fileURLWithPath: $0) })
         exit(0)
     } catch { stop("\(error)") }
 }

@@ -19,7 +19,7 @@ option with a voice, because they are installed too.
 
 - `ASO` leaves the voice out by itself when it is not installed or does not speak the language. `"voice": false` in `video` always leaves it out.
 - No voice for the app's language (see `voice.md`)? Do not switch to English unless they choose that.
-- Without a voice, `video.music` is the only sound. Suggest it, but only a file the user has the rights to.
+- Every video has music and sounds made on the Mac, so it is never silent. See "Tone, music and sounds".
 
 ## Calm video or ad
 
@@ -40,13 +40,29 @@ wants, or make both; they are different files. If they only say "a video", make 
   cannot find it, ask the user for it.
   The video shows the first phone in `devices`; if that is `android`, the card says "On Google Play". In a language
   without a voice it says only "App Store" or "Google Play".
-- `video.music`: optional quiet audio file the user has the rights to, at least as long as the video.
+- `video.music`: music made on the Mac for the tone, unless the user gives a file they have the rights to (at least as long as the video), or says no music (`false`).
+- `video.sounds`: `false` for no whoosh, pop or chime.
+- `video.tone`: `calm`, `playful` or `bold`. See "Tone, music and sounds".
 - `video.voice`: who speaks. One name for the base language, e.g. `am_michael`, or one per
   language: `{"en-US": "am_michael", "es-ES": "em_alex"}`. Without it a woman speaks.
 
 If the user names a voice or says "a man's voice", set `video.voice` and go on (a man in English: `am_michael`). When you show the lines,
 say in one sentence which voice it will be (or that there is none) and that they can have another one or hear samples. Do not make them choose.
 Any other voice, samples or a language: read `voice.md` in this folder first.
+
+## Tone, music and sounds
+
+The tone sets the music, the sounds and, in the ad, how the words and phones move. Framed makes the music and the sounds itself,
+from nothing, on the Mac, so they are free to post anywhere.
+
+| Tone | Music | Moves (ad) | Good for |
+|---|---|---|---|
+| `calm` | slow and soft, no beat | gently | the calm video (its default), apps for sleep, health, focus |
+| `playful` | plucked notes and a light beat | words bounce in | the ad (its default), apps for families, games, habits |
+| `bold` | faster, kick and claps | hard and fast | a launch, sport, money, apps that save time |
+
+Pick the one that fits the app, say it in a few words when you show the lines, and change it if the user says a mood ("more energy",
+"calmer"). Write the lines in that mood too: calm is quiet and kind, bold is short and sure. Under a voice the music stays low.
 
 ## An ad that sells
 

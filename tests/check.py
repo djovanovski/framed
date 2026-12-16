@@ -1,7 +1,7 @@
 """python3 tests/check.py -- headline text, slide picking, word timing and page layout. No voice or render needed."""
-import itertools, json, math, os, pathlib, re, struct, sys, tempfile, types
+import array, itertools, json, math, os, pathlib, re, struct, sys, tempfile, types, wave
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from aso import banners, chrome, config, panorama, preview, rawstore, shots, snap, video, voice
+from aso import banners, chrome, config, panorama, preview, rawstore, shots, snap, sound, video, voice
 
 
 def refuses(run):
@@ -56,7 +56,7 @@ for line, heard, wrong in (("Sunhopper plans 7 dinners.", "Biddling's plan seven
 
 clips = [{"src": "0.wav", "seconds": 2.0, "words": [["<b>", .1, .4]]}, {"src": "1.wav", "seconds": 1.0, "words": [["App", 0, 1]]}]
 theme = {"bg": "#000", "fg": "#fff", "accent": "#0f0", "font": "system-ui", "frame": "#eee,#ccc"}
-page, total = video.compose(clips, ["a.png"], theme, icon="i.png", name="A & B")
+page, total, calm_hits = video.compose(clips, ["a.png"], theme, icon="i.png", name="A & B")
 assert abs(total - (3.0 + 2 * (video.LEAD + video.TAIL))) < 1e-6
 assert "&lt;b&gt;" in page and "A &amp; B" in page and 'id="a1" src="1.wav" data-start="%.3f"' % (2.75 + video.LEAD) in page
 # the preview: six scenes of an ad in one row, the seventh below, nothing outside the picture
@@ -66,10 +66,22 @@ assert video.moments([{"seconds": 1}, {"seconds": 2}]) == [1.5, 1.5 + 2 + video.
 assert video.ink("#FFD27A") == "#111" and video.ink("#0A3D91") == "#fff"
 
 # the opening line comes first, shows the first phone, and stands still on the first frame; the slides keep their own capture
-ad, longer = video.compose([dict(clips[0], src="h.wav")] + clips, ["a.png"], theme, icon="i.png", name="A", ad=True, hook=True, focus={0: ([.1, .2, .9, .4], 2.0)})
+ad, longer, hits = video.compose([dict(clips[0], src="h.wav")] + clips, ["a.png"], theme, icon="i.png", name="A", ad=True, hook=True, focus={0: ([.1, .2, .9, .4], 2.0)})
 assert abs(longer - total - 2 - video.LEAD - video.TAIL) < 1e-6 and 'id="s0" class="scene clip hook"' in ad and 'tl.from("#w0_0"' not in ad
 assert 'class="tall ad"' in ad and 'class="tall"' in page and "blob" not in page and ad.count('class="blob"') == 2
 assert ad.count('id="p1"') == 1 and "url(a.png)" in ad and 'id="p0"' not in ad and 'class="pop"' not in page
+# a sound for each phone that comes in, the part that jumps out and the end card, all inside the video; none on the first frame
+assert [w for _, w in sorted(hits)] == ["scene", "pop", "end", "pop"] and all(0 < s < longer for s, _ in hits)
+assert [w for _, w in calm_hits] == ["end"] and '<audio id="bed0" src="m.wav"' in video.compose(clips, ["a.png"], theme, icon="i.png", name="A", sounds=[("m.wav", 1)])[0]
+assert "y:90" in video.compose(clips, ["a.png", "b.png"], theme, ad=True, tone="bold")[0]
+for tone in sound.TONES:        # every tone makes sound, as long as asked, and never louder than allowed
+    tune, fx = sound.music(3, tone), sound.effects(3, [(1, "scene"), (1.5, "pop"), (2, "end")], tone)
+    assert len(tune) == len(fx) == 3 * sound.RATE and max(map(abs, tune)) > .05 and max(map(abs, fx)) > .05
+with tempfile.TemporaryDirectory() as d:
+    sound.write(pathlib.Path(d) / "x.wav", sound.music(2, "bold"), .5)
+    with wave.open(str(pathlib.Path(d) / "x.wav")) as f:
+        pcm = array.array("h", f.readframes(f.getnframes()))
+    assert f.getnframes() == 2 * sound.RATE and max(map(abs, pcm)) <= 32767 * .5 + 1 and pcm[0] == 0
 # the enlarged part starts exactly on its place on the phone, stays in the picture and is never smaller than on the phone
 for wide, tall in ((False, 2.17), (False, 1.78), (True, .46)):
     for box in ([0, 0, 1, 1], [.04, .6, .96, .86], [.7, .9, 1, 1], [0, 0, .2, .05]):

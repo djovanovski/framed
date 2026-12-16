@@ -14,7 +14,11 @@ Optional `video` section in aso.json:
     slides  slide numbers to use (default: the first four)
     hook    only `aso ad`: a short opening line for the person the app is for, e.g. "Who paid last time?"
     name    app name for the end card; with `icon`, a path to the app icon
-    music   a quiet bed under the voice
+    music   a quiet bed under the voice: a file the user has the rights to, or false for none. Not set: music made
+            here for the tone (aso/sound.py)
+    sounds  false: no whoosh, pop or chime
+    tone    calm, playful or bold: the music, the sounds and, in the ad, how the words and phones move.
+            Default: calm for `aso video`, playful for `aso ad`
     voice   a Kokoro voice (default af_heart), or one per locale: {"en-US": "am_michael", "es-ES": "em_alex"};
             other languages use the one in LANGUAGES. false: always without a voice
     out     where the mp4 goes (default marketing/video/video.mp4); the ad is ad.mp4 in the same folder
@@ -27,10 +31,14 @@ listens to the voice (aso/ear.swift) and the lines it heard differently are list
 """
 import difflib, html, json, os, pathlib, re, shlex, shutil, subprocess, sys, tempfile, unicodedata
 
-from . import config, panorama, preview, rawstore, shots
+from . import config, panorama, preview, rawstore, shots, sound
 
 LEAD, TAIL = 0.3, 0.45      # silence before and after each line
 TYPICAL = 4
+# how the ad moves: the words come in with `ease` from `rise` px lower, the phones from `swing` px to the side, turned `turn` degrees
+MOTION = {"calm": dict(ease="power2.out", rise=24, swing=520, turn=6),
+          "playful": dict(ease="back.out(2)", rise=46, swing=900, turn=14),
+          "bold": dict(ease="expo.out", rise=90, swing=1100, turn=20)}
 
 # What Kokoro speaks with the packages we install: first letters of its voices, a good one, "and", the end card
 # for either store. Japanese and Chinese need more packages, and their headlines have no spaces to light up word by word.
@@ -226,8 +234,8 @@ def popped(box, tall, wide=False):
 
 
 def calm_scenes(clips, images, theme, icon, name, store):
-    """The scenes of `aso video`: (html, javascript, seconds)."""
-    body, js, t = [], [], 0.0
+    """The scenes of `aso video`: (html, javascript, seconds, [(second, what the sound effect is for)])."""
+    body, js, t, hits = [], [], 0.0, []
     for i, clip in enumerate(clips):
         length, at = LEAD + clip["seconds"] + TAIL, t + LEAD
         if i < len(images):
@@ -239,22 +247,24 @@ def calm_scenes(clips, images, theme, icon, name, store):
                 js.append('tl.to("#w%d_%d",{color:"%s",duration:.25},%.3f);' % (i, k, theme["fg"], at + b))
             if i:       # the first frame is the thumbnail, so nothing animates in on it
                 js.append('tl.from("#s%d .phone",{y:80,duration:.4,ease:"power3.out"},%.3f);' % (i, t))
+                hits.append((t, "scene"))
             cls = "scene clip"
         else:
             inner = ('<img src="%s"><div class="name">%s</div><div class="store">%s</div>'
                      % (icon, html.escape(name), store))
             js.append('tl.from("#s%d img",{scale:.8,duration:.4,ease:"power3.out"},%.3f);' % (i, t))
+            hits.append((t, "end"))
             cls = "scene end clip"
         body.append('<div id="s%d" class="%s" data-start="%.3f" data-duration="%.3f">%s</div>' % (i, cls, t, length, inner))
         if clip.get("src"):
             body.append('<audio id="a%d" src="%s" data-start="%.3f" data-duration="%.3f"></audio>' % (i, clip["src"], at, clip["seconds"]))
         t += length
-    return body, js, t
+    return body, js, t, hits
 
 
-def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus):
+def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone="playful"):
     """The scenes of `aso ad`, the same way. With `hook` the first clip is the opening line."""
-    body, js, t = [], [], 0.0
+    body, js, t, hits, m = [], [], 0.0, [], MOTION[tone]
     phone = '<div class="phone"%s><img src="%s"><div class="shade"></div></div>'
     peek = "y:%d,rotation:-7" % (560 if wide else 760)          # the first phone waits here, under the opening line
     for n, clip in enumerate(clips):
@@ -271,15 +281,17 @@ def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus):
                 phone % ("", images[max(i, 0)]))
             for k, (_, a, b) in enumerate(clip["words"]):
                 if n:       # the first frame is the thumbnail, so there every word is already in its place
-                    js.append('tl.from("#w%d_%d",{opacity:0,y:46,scale:.8,duration:.26,ease:"back.out(2)"},%.3f);' % (n, k, max(t, at + a - .08)))
+                    js.append('tl.from("#w%d_%d",{opacity:0,y:%d,scale:.8,duration:.26,ease:"%s"},%.3f);' % (n, k, m["rise"], m["ease"], max(t, at + a - .08)))
                 js.append('tl.to("#w%d_%d",{%scolor:"%s",duration:.08},%.3f);' % (n, k, "" if n else "opacity:1,", theme["accent"], at + a))
                 js.append('tl.to("#w%d_%d",{color:"%s",duration:.25},%.3f);' % (n, k, theme["fg"], at + b))
             if opening:
                 js.append('tl.fromTo("#s0 .phone",{%s},{%s,duration:%.3f,ease:"none"},0);' % (peek.replace("y:", "y:60+"), peek, length))
             elif n == 1 and hook:
                 js.append('tl.fromTo("#s1 .phone",{%s},{y:0,rotation:0,duration:.6,ease:"power3.out"},%.3f);' % (peek, t))
+                hits.append((t, "scene"))
             elif n:
-                js.append('tl.from("#s%d .phone",{x:%d,y:160,rotation:%d,duration:.6,ease:"power4.out"},%.3f);' % (n, side * 900, side * 14, t))
+                js.append('tl.from("#s%d .phone",{x:%d,y:160,rotation:%d,duration:.6,ease:"power4.out"},%.3f);' % (n, side * m["swing"], side * m["turn"], t))
+                hits.append((t, "scene"))
             if not opening:
                 js.append('tl.fromTo("#s%d .stage",{scale:1},{scale:1.035,duration:%.3f,ease:"none"},%.3f);' % (n, length, t))
             if focus and not opening and focus.get(i):
@@ -288,6 +300,7 @@ def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus):
                 out = at + max(.45, .35 * clip["seconds"])
                 js.append('tl.set("#p%d",{opacity:0,%s},0);tl.set("#p%d",{opacity:1},%.3f);' % (n, back, n, out))
                 js.append('tl.to("#p%d",{x:0,y:0,scale:1,duration:.5,ease:"back.out(1.5)"},%.3f);tl.to("#s%d .shade",{opacity:.5,duration:.4},%.3f);' % (n, out, n, out))
+                hits.append((out, "pop"))
             inner += "</div>"
             if n < len(clips) - 1:
                 leave = t + length - .2
@@ -306,20 +319,23 @@ def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus):
             js.append('tl.from("#s%d .name",{y:60,opacity:0,duration:.35,ease:"power3.out"},%.3f);' % (n, t + .15))
             js.append('tl.from("#s%d .store",{scale:0,duration:.45,ease:"back.out(2)"},%.3f);' % (n, t + .4))
             js.append('tl.to("#s%d .store",{scale:1.07,duration:.28,yoyo:true,repeat:1,ease:"sine.inOut"},%.3f);' % (n, t + 1.2))
+            hits += [(t, "end"), (t + .4, "pop")]
             cls = "scene end clip"
         body.append('<div id="s%d" class="%s" data-start="%.3f" data-duration="%.3f">%s</div>' % (n, cls, t, length, inner))
         if clip.get("src"):
             body.append('<audio id="a%d" src="%s" data-start="%.3f" data-duration="%.3f"></audio>' % (n, clip["src"], at, clip["seconds"]))
         t += length
-    return body, js, t
+    return body, js, t, hits
 
 
-def compose(clips, images, theme, icon=None, name=None, music=None, store="On the App Store", wide=False, ad=False, hook=False, focus=None):
-    """The HyperFrames page. Clips beyond the images are the end card; `ad`, `hook` and `focus` are for `aso ad`.
-    `focus`: {image number: (box, height by width)}. Pure, so it can be tested."""
-    body, js, t = ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus) if ad else calm_scenes(clips, images, theme, icon, name, store)
-    if music:
-        body.append('<audio id="music" src="%s" data-start="0" data-duration="%.3f" data-volume="0.12" data-fade-out="1.2"></audio>' % (music, t))
+def compose(clips, images, theme, icon=None, name=None, sounds=(), store="On the App Store", wide=False, ad=False, hook=False, focus=None, tone="playful"):
+    """The HyperFrames page, its length and when the sound effects go. Clips beyond the images are the end card; `ad`, `hook`, `focus`
+    and `tone` are for `aso ad`. `focus`: {image number: (box, height by width)}. `sounds`: [(src, volume)] that play from the start.
+    Pure, so it can be tested."""
+    body, js, t, hits = (ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone) if ad
+                         else calm_scenes(clips, images, theme, icon, name, store))
+    for k, (src, volume) in enumerate(sounds):
+        body.append('<audio id="bed%d" src="%s" data-start="0" data-duration="%.3f" data-volume="%s" data-fade-out="1.2"></audio>' % (k, src, t, volume))
     js.append("tl.set({},{},%.3f);" % t)
     face = ""
     if re.match(r"-apple-system|BlinkMacSystemFont|system-ui", theme["font"]):
@@ -331,7 +347,7 @@ def compose(clips, images, theme, icon=None, name=None, music=None, store="On th
         more = AD % theme
         blobs = "".join('<div class="blob" id="b%d" style="background:%s"></div>' % (i, c) for i, c in enumerate(
             (config.listed(theme.get("shapes") or []) or ["rgba(%s,.1)" % shots._rgb(theme["accent"])] * 2) * 2) if i < 2)
-    return TEMPLATE % dict(theme, shape=("wide" if wide else "tall") + (" ad" if ad else ""), more=more, blobs=blobs, face=face, glow=shots._rgb(theme["accent"]), on_accent=ink(theme["accent"]), total=t, body="\n".join(body), js="\n".join(js)), t
+    return TEMPLATE % dict(theme, shape=("wide" if wide else "tall") + (" ad" if ad else ""), more=more, blobs=blobs, face=face, glow=shots._rgb(theme["accent"]), on_accent=ink(theme["accent"]), total=t, body="\n".join(body), js="\n".join(js)), t, hits
 
 
 def tools(voice):
@@ -493,7 +509,13 @@ def run(cfg, args, ad=False):
         sys.exit("no headline to read on slide %s" % ", ".join(silent))
     icon = cfg.path_for("video", "icon", default=None)
     name = cfg.get("video", "name") if icon else None
-    music = cfg.path_for("video", "music", default=None)
+    music = cfg.get("video", "music", default=None)
+    built = music is None                   # not set: music made here
+    music = None if built or music is False else cfg.root / os.path.expanduser(music)
+    tone = cfg.get("video", "tone", default="playful" if ad else "calm")
+    if tone not in sound.TONES:
+        sys.exit("video.tone: unknown %s -- known: %s" % (tone, ", ".join(sound.TONES)))
+    effects = cfg.get("video", "sounds", default=True) is not False
     missing = [str(p) for p in [c for _, c in chosen] + [icon, music] if p and not pathlib.Path(p).exists()]
     if missing:
         sys.exit("missing: " + ", ".join(missing))
@@ -518,16 +540,21 @@ def run(cfg, args, ad=False):
         def asset(path, stem):
             return "assets/" + pathlib.Path(shutil.copy(str(path), str(assets / (stem + pathlib.Path(path).suffix)))).name
 
-        page, seconds = compose(clips, [asset(c, "img%d" % i) for i, (_, c) in enumerate(chosen)], theme,
-                                icon=icon and asset(icon, "icon"), name=name, music=music and asset(music, "music"), store=store, wide=sideways(cfg),
-                                ad=ad, hook=bool(hook), focus={i: (box, high / float(w)) for i, (box, (w, high)) in enumerate(zip(boxes, sizes)) if box and w})
+        beds = ([(asset(music, "music"), 1 if quiet else .12)] if music else [("assets/music.wav", 1)] if built else []) + [("assets/sfx.wav", 1)] * effects
+        page, seconds, hits = compose(clips, [asset(c, "img%d" % i) for i, (_, c) in enumerate(chosen)], theme,
+                                      icon=icon and asset(icon, "icon"), name=name, sounds=beds, store=store, wide=sideways(cfg), ad=ad, hook=bool(hook),
+                                      focus={i: (box, high / float(w)) for i, (box, (w, high)) in enumerate(zip(boxes, sizes)) if box and w}, tone=tone)
         (tmp / "index.html").write_text(page, encoding="utf-8")
+        if built and not draft:     # under a voice it is a quiet bed; without one, it is the sound
+            sound.write(assets / "music.wav", sound.music(seconds, tone), .7 if quiet else .07)
+        if effects and not draft:
+            sound.write(assets / "sfx.wav", sound.effects(seconds, hits, tone), .45 if quiet else .3)
         if draft:
             film("--stills", tmp / "index.html", tmp, *["%.3f" % t for t in moments(clips)])
             return preview.show(cfg, "ad" if ad else "video", [tmp / ("still%d.png" % i) for i in range(len(clips))])
         print("rendering, this takes a minute or two ...", flush=True)
         if quiet:
-            film(tmp / "index.html", "%.3f" % seconds, tmp / "raw.mp4", *([music] if music else []))
+            film(tmp / "index.html", "%.3f" % seconds, tmp / "raw.mp4", *[tmp / src for src, _ in beds])
         else:
             hyperframes(hyper, tmp)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -540,9 +567,11 @@ def run(cfg, args, ad=False):
             os.replace(str(part), str(out))
         finally:
             part.unlink(missing_ok=True)
+        film("--stills", tmp / "index.html", tmp, "0")        # the first frame is made to be the cover: a picture of it, to upload
+        shutil.copy(str(tmp / "still0.png"), str(out.with_suffix(".png")))
         for line in lines:
             print("  " + line)
-        print("wrote %s (%.1fs)" % (out, seconds), flush=True)
+        print("wrote %s (%.1fs) and its cover, %s" % (out, seconds, out.with_suffix(".png").name), flush=True)
         if quiet:
             print("It has no voice: %s." % quiet)
         else:
