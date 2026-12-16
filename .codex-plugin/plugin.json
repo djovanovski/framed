@@ -1,0 +1,45 @@
+{
+  "name": "framed",
+  "version": "1.7.0",
+  "description": "Store pictures, and a video that talks, from the app you already have.",
+  "author": {
+    "name": "Darko Jovanovski",
+    "url": "https://github.com/djovanovski"
+  },
+  "homepage": "https://github.com/djovanovski/framed",
+  "repository": "https://github.com/djovanovski/framed",
+  "license": "MIT",
+  "keywords": [
+    "app-store",
+    "app-preview",
+    "google-play",
+    "screenshots",
+    "video",
+    "text-to-speech"
+  ],
+  "skills": [
+    "./skills/framed",
+    "./skills/video",
+    "./skills/ad",
+    "./skills/banners",
+    "./skills/app-preview"
+  ],
+  "interface": {
+    "displayName": "Framed",
+    "shortDescription": "App Store and Google Play pictures and videos from your app.",
+    "longDescription": "Takes screenshots of your iPhone, iPad or Android app, writes one true line for each, and makes the store pictures, the wide banners, a voiced promo video, an ad and the App Store's own preview video. Everything runs on your Mac, with a free local voice.",
+    "developerName": "Darko Jovanovski",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Execute"
+    ],
+    "websiteURL": "https://github.com/djovanovski/framed",
+    "defaultPrompt": [
+      "Make App Store pictures for this app.",
+      "Make a short video ad for this app.",
+      "Make the App Store preview video for this app."
+    ]
+  }
+}

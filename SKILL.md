@@ -37,6 +37,8 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
 - Talk to the user in short, plain sentences: what you need from them, and one question at a time where you can. No settings names, file paths or
   commands unless they help the user or the user asks.
 - Never post or commit unless the user asks for it.
+- Only `ASO` makes the pictures and videos. If it fails, show the user its error and fix the cause; never draw them yourself
+  some other way, with Python, ImageMagick or anything else.
 - If `marketing/aso.json` already exists, read it and change only what was asked. A new project has none yet.
   See what is there with exactly `ls -a . marketing marketing/raw 2>/dev/null; true`, and open the file only if it is listed. Do not add a
   `cat` to that command: one that fails shows up in red and looks like a crash to the user.
@@ -45,7 +47,7 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
 
 Pictures need macOS, Python 3.9 or newer and Google Chrome (`$CHROME` points at another copy).
 `aso snap` needs Xcode, or Android Studio for Android. A video needs nothing more; only its voice has to be installed, if the user wants one.
-Chrome crashes inside an agent's sandbox, so if yours has one, ask to run the commands outside it.
+Chrome crashes inside an agent's sandbox (Codex's too), so if yours has one, ask the user to let `ASO` run outside it.
 
 ## 2. Learn the app
 

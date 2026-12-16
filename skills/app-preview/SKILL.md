@@ -7,11 +7,12 @@ disable-model-invocation: true
 
 # Only the App Preview
 
-Make the App Store's video, `ASO app-preview`, and nothing else. The user said: $ARGUMENTS
+Make the App Store's video, `ASO app-preview`, and nothing else. The user said: $ARGUMENTS (if that is not filled in, go by their own words)
 
-Read these two first, together, with your Read tool: `${CLAUDE_PLUGIN_ROOT}/SKILL.md` (the rules, the settings and the commands; all of its
-rules count here too) and `${CLAUDE_PLUGIN_ROOT}/guide/video.md`. Any other file in `guide/` only if you need it,
-and `ASO` is `${CLAUDE_PLUGIN_ROOT}/bin/aso`. Then:
+`ROOT` is `${CLAUDE_PLUGIN_ROOT}`, or, if your agent left that as it is, the folder two above this file.
+Read these two first, together, with your Read tool: `ROOT/SKILL.md` (the rules, the settings and the commands; all of its
+rules count here too) and `ROOT/guide/video.md`. Any other file in `guide/` only if you need it,
+and `ASO` is `ROOT/bin/aso`. Then:
 
 1. See what is there with exactly this, nothing added: `ls -a . marketing marketing/raw 2>/dev/null; true`. Read `marketing/aso.json` only if it is listed.
 2. Check if the voice is there ("With or without a voice"). If not, the user chooses in the step where you show the lines.

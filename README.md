@@ -242,6 +242,25 @@ git clone https://github.com/djovanovski/framed.git .claude/skills/framed
 
 Add that folder to the app's `.gitignore`, because it is a git project of its own.
 
+### Codex, Cursor, Gemini CLI and other agents
+
+Framed is a plain skill with Python commands, so any agent that reads skills can use it. In Codex:
+
+```sh
+codex plugin marketplace add djovanovski/framed
+codex plugin add framed@framed
+```
+
+For Cursor, Gemini CLI, Copilot, opencode and the others, the `skills` installer copies it where your agent looks:
+
+```sh
+npx skills add https://github.com/djovanovski/framed --skill framed
+```
+
+Codex's sandbox stops Chrome, which draws the pictures, so say yes when Codex asks to run Framed's command outside it.
+
+Add `-g` to have it in every project. Then ask your agent in plain words, for example "make App Store pictures for this app". The `/framed:...` commands are Claude Code's; elsewhere the one `framed` skill does all of it.
+
 ## Use it
 
 Go to your app's folder, or to the folder with your screenshots, start Claude Code there, and say what you want.
