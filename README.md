@@ -67,19 +67,30 @@ Both are made from the same four plain screenshots of the demo app, with the com
 
 Shipping the app, or a big update? The ad is your launch video. It is vertical, so it fits TikTok, Reels and Shorts, and it ends on your icon and where to get the app.
 
-Say the mood: `/framed:ad bold`. There are three:
+Every video comes with two more files, next to it:
 
-| Tone | Music | Moves |
-|---|---|---|
-| Calm | slow and soft | gently |
-| Playful | plucked notes, a light beat | the words bounce in |
-| Bold | faster, kick and claps | hard and fast |
+- **A cover.** The first frame is made to be the cover: in the ad it is the opening question. It is also saved as a picture, for the apps that ask you to upload one.
+- **`post.txt`.** A few short lines to paste under the video, written from the same true headlines. Framed never posts it. You do.
 
-Framed makes the music and the sounds itself, on your Mac: a whoosh when a screen comes in, a pop when a part jumps out. No download, and nobody can claim them, so you can post them anywhere. Don't want the whoosh, or any sound? Say so: `/framed:ad without the whoosh`. Have your own track? Give Framed the file.
+### Music, sounds and mood
 
-The first frame is the opening question, so it is a good cover where people scroll. It is also saved next to the video as a picture, to upload as the cover.
+Both videos have music and sound effects. Framed makes them itself, on your Mac, from nothing. No download, and nobody can claim them, so you can post them anywhere.
 
-With it you get `post.txt`: a few short lines to paste under the video, written from the same true headlines. Framed never posts it. You do.
+Say the mood, for example `/framed:ad bold`:
+
+| Mood | Music | The ad moves | Used by default for |
+|---|---|---|---|
+| Calm | slow and soft, no beat | gently | the calm video |
+| Playful | plucked notes, a light beat | the words bounce in | the ad |
+| Bold | faster, kick and claps | hard and fast | |
+
+| Sound | When |
+|---|---|
+| Whoosh | a screen comes in |
+| Pop | a part of the screen jumps out |
+| End | the icon lands on the last card: a chime, or a hit when it is bold |
+
+Turn any of them off: `/framed:ad without the whoosh`, or `without sounds`. Don't want the music? Say `no music`. Have your own track? Give Framed the file, as long as you have the rights to it. Under a voice the music stays low.
 
 ### With or without a voice
 
@@ -233,7 +244,16 @@ In a folder with screenshots:
 
 > Make App Store pictures from the screenshots in this folder.
 
-Only want a video? Type `/framed:video` for the calm one or `/framed:ad` for the ad.
+Only want one thing? Type its command, and steer it with a few words:
+
+```
+/framed:ad
+/framed:ad bold, it is for tired parents
+/framed:ad calm, with a man's voice, in Spanish
+/framed:video without the whoosh
+/framed:video no music, no voice
+/framed:banners
+```
 
 In a few seconds it opens one picture with everything, so you see it before you decide. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`, with the text for your post.
 
@@ -274,7 +294,27 @@ It is a few small commands, and you can run them yourself: clone this repo and u
 | `aso video es-ES` | makes it in Spanish, from your Spanish headlines |
 | `aso ad` | makes the ad, with the opening question and the zooms |
 
+The video settings go in the `video` part of `marketing/aso.json`:
+
+```json
+"video": {"hook": "Lost track again?", "tone": "bold", "sounds": ["pop", "end"], "music": false}
+```
+
+`tone` is `calm`, `playful` or `bold`. `sounds` is `true`, `false`, or the ones you want of `whoosh`, `pop` and `end`. `music` is a file of yours, or `false` for none; leave it out for the music Framed makes.
+
 The agent follows [`SKILL.md`](SKILL.md), and reads a file in [`guide/`](guide) only when it needs it. How the tool is built is in [`docs/internals.md`](docs/internals.md).
+
+## What's in this repo
+
+| Folder | What it holds |
+|---|---|
+| `SKILL.md` | what your agent reads first: the rules and the commands |
+| `skills/` | the `/framed:ad`, `/framed:video` and `/framed:banners` commands |
+| `guide/` | the longer parts, read only when needed: pictures, video, banners, screenshots, languages |
+| `bin/aso` and `aso/` | the commands that draw the pictures, make the music and render the videos |
+| `tests/` | the checks, `python3 tests/check.py` |
+| `docs/` | how it is built |
+| `assets/` | the pictures and videos on this page |
 
 ## Questions
 
