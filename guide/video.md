@@ -88,6 +88,8 @@ People decide in the first two seconds, so build it like an ad and not like a to
 - Headlines say what the user gets ("Know who paid what"), not what the app has ("Expense list").
 - Give every slide a `focus`, so the part that proves the line is large enough to read on a phone.
 - The end card (`name` and `icon`) says where to get it.
+- TikTok, Reels and Shorts draw their own name, caption and buttons over the video. `ASO` keeps the headlines and the parts that pop out
+  clear of them, so do not move them back to the edges.
 
 Run `ASO ad preview` before the user's yes: they see every scene, and you write the hook and the headlines below it.
 

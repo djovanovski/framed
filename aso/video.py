@@ -39,6 +39,8 @@ from . import config, panorama, preview, rawstore, shots, sound
 
 LEAD, TAIL = 0.3, 0.45      # silence before and after each line
 TYPICAL = 4
+# TikTok, Reels and Shorts draw their own name, caption and buttons over a vertical video: text to read stays between these
+SAFE_TOP, SAFE_BOTTOM, SAFE_SIDE = 250, 1536, 140
 # how the ad moves: the words come in with `ease` from `rise` px lower, the phones from `swing` px to the side, turned `turn` degrees
 MOTION = {"calm": dict(ease="power2.out", rise=24, swing=520, turn=6),
           "playful": dict(ease="back.out(2)", rise=46, swing=900, turn=14),
@@ -61,11 +63,11 @@ html,body{margin:0;width:%(w)dpx;height:%(h)dpx;overflow:hidden}
 #root{position:relative;width:%(w)dpx;height:%(h)dpx;overflow:hidden;background:%(bg)s;color:%(fg)s;font-family:%(font)s}
 .glow{position:absolute;left:-160px;top:-420px;width:1400px;height:1100px;background:radial-gradient(closest-side,rgba(%(glow)s,.13),rgba(%(glow)s,0))}
 .scene{position:absolute;inset:0;text-align:center}
-.head{position:absolute;left:80px;right:80px;top:130px;height:270px;display:flex;align-items:center;justify-content:center;
+.head{position:absolute;left:80px;right:80px;top:250px;height:270px;display:flex;align-items:center;justify-content:center;
  font-size:84px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .head div{text-wrap:balance}
 .w{opacity:.62}
-.phone{position:absolute;left:250px;top:450px;width:556px;padding:12px;border-radius:84px;background:linear-gradient(145deg,%(frame)s);
+.phone{position:absolute;left:250px;top:540px;width:556px;padding:12px;border-radius:84px;background:linear-gradient(145deg,%(frame)s);
  box-shadow:0 0 0 3px #ffffff40,0 50px 120px #000a}
 .phone img{display:block;width:100%%;border-radius:72px}
 .wide .head{top:340px;height:300px;font-size:100px;align-items:flex-end}.wide .phone{left:60px;top:740px;width:936px;border-radius:64px}.wide .phone img{border-radius:52px}
@@ -232,14 +234,14 @@ def ink(colour):
 
 def popped(box, tall, wide=False):
     """The part of the capture that is shown larger: (its style, how to move and shrink it back onto the phone)."""
-    left, top, width = (60, 740, 960) if wide else (230, 450, 620)
+    left, top, width = (60, 740, 960) if wide else (230, 540, 620)
     w = width - 24.0
     h = w * tall
     x0, y0, x1, y1 = box
     bw, bh = (x1 - x0) * w, (y1 - y0) * h
-    size = max(1, min(950 / bw, 900 / bh, 1.9))
+    size = max(1, min((1080 - 2 * SAFE_SIDE) / bw, 900 / bh, 1.9))      # clear of the buttons on the right
     x, y = left + 12 + (x0 + x1) / 2 * w, top + 12 + (y0 + y1) / 2 * h      # its middle, on the phone
-    middle = max(top + bh * size / 2, min(y, 1800 - bh * size / 2))
+    middle = max(SAFE_TOP + bh * size / 2, min(y, SAFE_BOTTOM - bh * size / 2))     # and of the caption below
     style = "left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;background-size:%.1fpx %.1fpx;background-position:%.1fpx %.1fpx" % (
         540 - bw * size / 2, middle - bh * size / 2, bw * size, bh * size, w * size, h * size, -x0 * w * size, -y0 * h * size)
     return style, "x:%.1f,y:%.1f,scale:%.4f" % (x - 540, y - middle, 1 / size)

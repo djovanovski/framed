@@ -65,7 +65,7 @@ Both are made from the same four plain screenshots of the demo app, with the com
 
 ### Your launch video
 
-Shipping the app, or a big update? The ad is your launch video. It is vertical, so it fits TikTok, Reels and Shorts, and it ends on your icon and where to get the app.
+Shipping the app, or a big update? The ad is your launch video. It is vertical, so it fits TikTok, Reels and Shorts, and it ends on your icon and where to get the app. The words stay clear of the name, caption and buttons those apps draw over a video.
 
 Every video comes with two more files, next to it:
 

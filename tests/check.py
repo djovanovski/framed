@@ -94,9 +94,11 @@ for wide, tall in ((False, 2.17), (False, 1.78), (True, .46)):
         style, back = video.popped(box, tall, wide)
         x, y, w, h = [float(v) for v in re.findall(r"(?:left|top|width|height):([\d.-]+)px", style)[:4]]
         dx, dy, k = [float(v) for v in re.findall(r":([\d.-]+)", back)]
-        left, top, inner = (72, 752, 936) if wide else (242, 462, 596)
+        left, top, inner = (72, 752, 936) if wide else (242, 552, 596)
         assert abs(x + w / 2 + dx - w * k / 2 - left - box[0] * inner) < .2 and abs(y + h / 2 + dy - h * k / 2 - top - box[1] * inner * tall) < .2, (box, tall)
         assert 0 <= x and x + w <= 1080 and 0 <= y and y + h <= 1920 and k <= 1, (box, tall, wide)
+        # and clear of TikTok's and Reels' own name, caption and buttons, unless it is no larger than on the phone
+        assert k == 1 or (video.SAFE_TOP <= y and y + h <= video.SAFE_BOTTOM + .1 and x + w <= 1080 - video.SAFE_SIDE + .1), (box, tall, wide)
 assert video.focus_of({"name": "a"}) is None and video.focus_of({"name": "a", "focus": [0, 0, 1, .5]}) == [0, 0, 1, .5]
 for bad in ([0, 0, 1], [.5, 0, .5, 1], [0, 0, 1206, 400], "top"):
     assert refuses(lambda: video.focus_of({"name": "a", "focus": bad}))
