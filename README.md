@@ -40,28 +40,32 @@ It is not allowed to make things up. Every line has to be true in your code or y
 
 ## Hear it
 
-There are two kinds of video. Click one to play it with sound.
+There are three kinds of video. Click one to play it with sound.
 
 <p align="center">
   <a href="assets/video.mp4"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/video.png">
-    <img src="assets/video.webp" width="360" alt="The calm video. The headline lights up word by word above a phone that stands still and shows the app. It ends on the app's icon, name and store."></picture></a>
+    <img src="assets/video.webp" width="260" alt="The calm video. The headline lights up word by word above a phone that stands still and shows the app. It ends on the app's icon, name and store."></picture></a>
   &nbsp;&nbsp;
   <a href="assets/ad.mp4"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/ad.png">
-    <img src="assets/ad.webp" width="360" alt="The ad. It opens with a question in big letters. Then the words jump in as they are spoken, the phone swings in, and the part of the screen they are about pops out of it, larger. It ends on the app's icon and name above three phones."></picture></a>
+    <img src="assets/ad.webp" width="260" alt="The ad. It opens with a question in big letters. Then the words jump in as they are spoken, the phone swings in, and the part of the screen they are about pops out of it, larger. It ends on the app's icon and name above three phones."></picture></a>
+  &nbsp;&nbsp;
+  <a href="assets/app-preview.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/app-preview.png">
+    <img src="assets/app-preview.webp" width="260" alt="The App Store preview. Each screen of the app fills the picture with its line on top, and one screen dissolves into the next."></picture></a>
 </p>
 <p align="center"><sub>Demo videos only. They show the creator's own app. Yours show your app, your icon and your lines.</sub></p>
 
-| | Calm | Ad |
-|---|---|---|
-| In Claude Code | `/framed:video` | `/framed:ad` |
-| Starts with | your first screen | a question your user would nod at |
-| The words | light up as they are read | jump in as they are read |
-| The phone | stands still | swings in, and the part that matters pops out |
-| Good for | your website, or to show what the app does | TikTok, Reels and other places where people scroll |
+| | Calm | Ad | App Store preview |
+|---|---|---|---|
+| In Claude Code | `/framed:video` | `/framed:ad` | `/framed:app-preview` |
+| Starts with | your first screen | a question your user would nod at | your first screen |
+| The words | light up as they are read | jump in as they are read | light up as they are read |
+| The phone | stands still | swings in, and the part that matters pops out | none: the screen fills the picture |
+| Good for | your website, or to show what the app does | TikTok, Reels and other places where people scroll | the App Store page itself |
 
-Both are made from the same four plain screenshots of the demo app, with the commands in this repo. You can add a few words, for example `/framed:ad it is for tired parents`.
+All three are made from the same four plain screenshots of the demo app, with the commands in this repo. You can add a few words, for example `/framed:ad it is for tired parents`.
 
 ### Your launch video
 
