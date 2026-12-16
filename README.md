@@ -51,6 +51,7 @@ There are two kinds of video. Click one to play it with sound.
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/ad.png">
     <img src="assets/ad.webp" width="360" alt="The ad. It opens with a question in big letters. Then the words jump in as they are spoken, the phone swings in, and the part of the screen they are about pops out of it, larger. It ends on the app's icon and name above three phones."></picture></a>
 </p>
+<p align="center"><sub>Demo videos only. They show the creator's own app. Yours show your app, your icon and your lines.</sub></p>
 
 | | Calm | Ad |
 |---|---|---|
@@ -74,7 +75,7 @@ Say the mood: `/framed:ad bold`. There are three:
 | Playful | plucked notes, a light beat | the words bounce in |
 | Bold | faster, kick and claps | hard and fast |
 
-Framed makes the music and the sounds itself, on your Mac: a whoosh when a screen comes in, a pop when a part jumps out. No download, and nobody can claim them, so you can post them anywhere. Have your own track? Give Framed the file.
+Framed makes the music and the sounds itself, on your Mac: a whoosh when a screen comes in, a pop when a part jumps out. No download, and nobody can claim them, so you can post them anywhere. Don't want the whoosh, or any sound? Say so: `/framed:ad without the whoosh`. Have your own track? Give Framed the file.
 
 The first frame is the opening question, so it is a good cover where people scroll. It is also saved next to the video as a picture, to upload as the cover.
 

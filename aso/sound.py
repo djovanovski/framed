@@ -11,6 +11,7 @@ import array, math, random, wave
 
 RATE = 24000        # a bed under the voice, so this is plenty, and it keeps plain Python fast
 TONES = ("calm", "playful", "bold")
+EFFECTS = ("whoosh", "pop", "end")     # when a screen comes in, when a part jumps out, on the end card
 BPM = {"calm": 76, "playful": 108, "bold": 124}
 CHORDS = [(48, 60, 64, 67), (43, 59, 62, 67), (45, 60, 64, 69), (41, 60, 65, 69)]      # a bass note, then three
 
@@ -127,11 +128,11 @@ def music(length, tone):
 
 
 def effects(length, hits, tone):
-    """`hits`: [(second, "scene" | "pop" | "end")]."""
+    """`hits`: [(second, "whoosh" | "pop" | "end")]."""
     out = [0.0] * int(length * RATE)
     soft = .5 if tone == "calm" else 1.0
     for at, what in hits:
-        if what == "scene":
+        if what == "whoosh":
             add(out, whoosh(seed=int(at * 100)), at - .21, .8 * soft)
         elif what == "pop" and tone != "calm":
             add(out, pop(), at, .7)

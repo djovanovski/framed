@@ -16,7 +16,7 @@ Optional `video` section in aso.json:
     name    app name for the end card; with `icon`, a path to the app icon
     music   a quiet bed under the voice: a file the user has the rights to, or false for none. Not set: music made
             here for the tone (aso/sound.py)
-    sounds  false: no whoosh, pop or chime
+    sounds  false: no sound effects. Or only some of them: ["whoosh", "pop", "end"] (a screen comes in, a part jumps out, the end card)
     tone    calm, playful or bold: the music, the sounds and, in the ad, how the words and phones move.
             Default: calm for `aso video`, playful for `aso ad`
     voice   a Kokoro voice (default af_heart), or one per locale: {"en-US": "am_michael", "es-ES": "em_alex"};
@@ -247,7 +247,7 @@ def calm_scenes(clips, images, theme, icon, name, store):
                 js.append('tl.to("#w%d_%d",{color:"%s",duration:.25},%.3f);' % (i, k, theme["fg"], at + b))
             if i:       # the first frame is the thumbnail, so nothing animates in on it
                 js.append('tl.from("#s%d .phone",{y:80,duration:.4,ease:"power3.out"},%.3f);' % (i, t))
-                hits.append((t, "scene"))
+                hits.append((t, "whoosh"))
             cls = "scene clip"
         else:
             inner = ('<img src="%s"><div class="name">%s</div><div class="store">%s</div>'
@@ -288,10 +288,10 @@ def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone="
                 js.append('tl.fromTo("#s0 .phone",{%s},{%s,duration:%.3f,ease:"none"},0);' % (peek.replace("y:", "y:60+"), peek, length))
             elif n == 1 and hook:
                 js.append('tl.fromTo("#s1 .phone",{%s},{y:0,rotation:0,duration:.6,ease:"power3.out"},%.3f);' % (peek, t))
-                hits.append((t, "scene"))
+                hits.append((t, "whoosh"))
             elif n:
                 js.append('tl.from("#s%d .phone",{x:%d,y:160,rotation:%d,duration:.6,ease:"power4.out"},%.3f);' % (n, side * m["swing"], side * m["turn"], t))
-                hits.append((t, "scene"))
+                hits.append((t, "whoosh"))
             if not opening:
                 js.append('tl.fromTo("#s%d .stage",{scale:1},{scale:1.035,duration:%.3f,ease:"none"},%.3f);' % (n, length, t))
             if focus and not opening and focus.get(i):
@@ -515,7 +515,11 @@ def run(cfg, args, ad=False):
     tone = cfg.get("video", "tone", default="playful" if ad else "calm")
     if tone not in sound.TONES:
         sys.exit("video.tone: unknown %s -- known: %s" % (tone, ", ".join(sound.TONES)))
-    effects = cfg.get("video", "sounds", default=True) is not False
+    wanted = cfg.get("video", "sounds", default=True)
+    kinds = sound.EFFECTS if wanted is True else [] if wanted is False else config.listed(wanted)
+    if set(kinds) - set(sound.EFFECTS):
+        sys.exit("video.sounds: true, false or some of %s, not %s" % (", ".join(sound.EFFECTS), json.dumps(wanted)))
+    effects = bool(kinds)
     missing = [str(p) for p in [c for _, c in chosen] + [icon, music] if p and not pathlib.Path(p).exists()]
     if missing:
         sys.exit("missing: " + ", ".join(missing))
@@ -548,7 +552,7 @@ def run(cfg, args, ad=False):
         if built and not draft:     # under a voice it is a quiet bed; without one, it is the sound
             sound.write(assets / "music.wav", sound.music(seconds, tone), .7 if quiet else .07)
         if effects and not draft:
-            sound.write(assets / "sfx.wav", sound.effects(seconds, hits, tone), .45 if quiet else .3)
+            sound.write(assets / "sfx.wav", sound.effects(seconds, [h for h in hits if h[1] in kinds], tone), .45 if quiet else .3)
         if draft:
             film("--stills", tmp / "index.html", tmp, *["%.3f" % t for t in moments(clips)])
             return preview.show(cfg, "ad" if ad else "video", [tmp / ("still%d.png" % i) for i in range(len(clips))])

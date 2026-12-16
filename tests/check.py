@@ -71,11 +71,11 @@ assert abs(longer - total - 2 - video.LEAD - video.TAIL) < 1e-6 and 'id="s0" cla
 assert 'class="tall ad"' in ad and 'class="tall"' in page and "blob" not in page and ad.count('class="blob"') == 2
 assert ad.count('id="p1"') == 1 and "url(a.png)" in ad and 'id="p0"' not in ad and 'class="pop"' not in page
 # a sound for each phone that comes in, the part that jumps out and the end card, all inside the video; none on the first frame
-assert [w for _, w in sorted(hits)] == ["scene", "pop", "end", "pop"] and all(0 < s < longer for s, _ in hits)
+assert [w for _, w in sorted(hits)] == ["whoosh", "pop", "end", "pop"] and all(0 < s < longer for s, _ in hits)
 assert [w for _, w in calm_hits] == ["end"] and '<audio id="bed0" src="m.wav"' in video.compose(clips, ["a.png"], theme, icon="i.png", name="A", sounds=[("m.wav", 1)])[0]
 assert "y:90" in video.compose(clips, ["a.png", "b.png"], theme, ad=True, tone="bold")[0]
 for tone in sound.TONES:        # every tone makes sound, as long as asked, and never louder than allowed
-    tune, fx = sound.music(3, tone), sound.effects(3, [(1, "scene"), (1.5, "pop"), (2, "end")], tone)
+    tune, fx = sound.music(3, tone), sound.effects(3, [(1, "whoosh"), (1.5, "pop"), (2, "end")], tone)
     assert len(tune) == len(fx) == 3 * sound.RATE and max(map(abs, tune)) > .05 and max(map(abs, fx)) > .05
 with tempfile.TemporaryDirectory() as d:
     sound.write(pathlib.Path(d) / "x.wav", sound.music(2, "bold"), .5)

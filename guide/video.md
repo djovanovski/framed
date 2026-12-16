@@ -41,7 +41,7 @@ wants, or make both; they are different files. If they only say "a video", make 
   The video shows the first phone in `devices`; if that is `android`, the card says "On Google Play". In a language
   without a voice it says only "App Store" or "Google Play".
 - `video.music`: music made on the Mac for the tone, unless the user gives a file they have the rights to (at least as long as the video), or says no music (`false`).
-- `video.sounds`: `false` for no whoosh, pop or chime.
+- `video.sounds`: `false` for no sound effects, or only the ones the user wants: `["whoosh", "pop", "end"]`, the whoosh when a screen comes in, the pop when a part jumps out, the sound on the end card. "No whoosh" is `["pop", "end"]`.
 - `video.tone`: `calm`, `playful` or `bold`. See "Tone, music and sounds".
 - `video.voice`: who speaks. One name for the base language, e.g. `am_michael`, or one per
   language: `{"en-US": "am_michael", "es-ES": "em_alex"}`. Without it a woman speaks.
