@@ -195,7 +195,7 @@ Use plain screenshots, as PNG files: only the app's screen, without a headline o
   <sub><strong>Hills</strong></sub>
 </p>
 
-`aso panorama` makes one long picture and cuts it into store pictures, so they join up when people swipe. There are two looks. Say which one you want, or ask for both.
+`framed panorama` makes one long picture and cuts it into store pictures, so they join up when people swipe. There are two looks. Say which one you want, or ask for both.
 
 It also looks in your project for something that is yours. The demo app has a moon, so the moon grows as you swipe. Yours gets something from your own app.
 
@@ -301,7 +301,7 @@ In a few seconds it opens one picture with everything, so you see it before you 
 
 - **Speak every language.** No German, Japanese or Chinese voice yet. The pictures can be in any language, and so can a video without a voice, if it is written from left to right.
 - **Hear every mistake.** The check compares text. A word said wrong but spelled right gets through, and a made-up app name can fool it. Listen once before you post.
-- **Join up landscape or right-to-left pictures.** `aso panorama` is for portrait apps in left-to-right languages.
+- **Join up landscape or right-to-left pictures.** `framed panorama` is for portrait apps in left-to-right languages.
 
 ## What leaves your Mac
 
@@ -311,19 +311,19 @@ While it makes a video, the page loads one script from jsDelivr and may ask Goog
 
 ## Without an agent
 
-It is a few small commands, and you can run them yourself: clone this repo and use `bin/aso`. Settings live in your app, in `marketing/aso.json`.
+It is a few small commands, and you can run them yourself: clone this repo and use `bin/framed` (`bin/aso`, its old name, still works). Settings live in your app, in `marketing/aso.json`.
 
 | Command | What it does |
 |---|---|
-| `aso snap home` | saves the Simulator's screen as `home.png` |
-| `aso snap home android` | the same, from Android |
-| `aso shots` | makes the store pictures |
-| `aso panorama` | makes the joined-up ones, in their own folder |
-| `aso banners` | makes the App Store header and search picture, and the Google Play feature graphic |
-| `aso video 1 3 5` | makes the calm video from slides 1, 3 and 5 |
-| `aso video es-ES` | makes it in Spanish, from your Spanish headlines |
-| `aso ad` | makes the ad, with the opening question and the zooms |
-| `aso app-preview` | makes the App Store's own video, 886 × 1920 |
+| `framed snap home` | saves the Simulator's screen as `home.png` |
+| `framed snap home android` | the same, from Android |
+| `framed shots` | makes the store pictures |
+| `framed panorama` | makes the joined-up ones, in their own folder |
+| `framed banners` | makes the App Store header and search picture, and the Google Play feature graphic |
+| `framed video 1 3 5` | makes the calm video from slides 1, 3 and 5 |
+| `framed video es-ES` | makes it in Spanish, from your Spanish headlines |
+| `framed ad` | makes the ad, with the opening question and the zooms |
+| `framed app-preview` | makes the App Store's own video, 886 × 1920 |
 
 The video settings go in the `video` part of `marketing/aso.json`:
 
@@ -342,7 +342,7 @@ The agent follows [`SKILL.md`](SKILL.md), and reads a file in [`guide/`](guide) 
 | `SKILL.md` | what your agent reads first: the rules and the commands |
 | `skills/` | the `/framed:ad`, `/framed:video`, `/framed:app-preview` and `/framed:banners` commands |
 | `guide/` | the longer parts, read only when needed: pictures, video, banners, screenshots, languages |
-| `bin/aso` and `aso/` | the commands that draw the pictures, make the music and render the videos |
+| `bin/framed` and `aso/` | the commands that draw the pictures, make the music and render the videos |
 | `tests/` | the checks, `python3 tests/check.py` |
 | `docs/` | how it is built |
 | `assets/` | the pictures and videos on this page |

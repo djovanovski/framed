@@ -8,4 +8,4 @@ description: Make App Store and Google Play screenshots and a short voiced promo
 This is the way in for agents that do not read a skill at the top of a plugin. Everything is in the main file.
 
 `ROOT` is the folder two above this file. Read `ROOT/SKILL.md` with your Read tool and follow it as if it were this file: all of its rules
-count, its `guide/` files are in `ROOT/guide/`, and `ASO` is `ROOT/bin/aso`.
+count, its `guide/` files are in `ROOT/guide/`, and `FRAMED` is `ROOT/bin/framed`.

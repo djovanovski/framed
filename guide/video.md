@@ -17,23 +17,23 @@ option with a voice, because they are installed too.
 
 "With a voice" is their yes to the download. Then read `setup-video.md` in this folder, install it all yourself and go on with the video. If the install fails, say so and offer the video without a voice.
 
-- `ASO` leaves the voice out by itself when it is not installed or does not speak the language. `"voice": false` in `video` always leaves it out.
+- `FRAMED` leaves the voice out by itself when it is not installed or does not speak the language. `"voice": false` in `video` always leaves it out.
 - No voice for the app's language (see `voice.md`)? Do not switch to English unless they choose that.
 - Every video has music and sounds made on the Mac, so it is never silent. See "Tone, music and sounds".
 
 ## Calm video or ad
 
-`ASO video` is calm: the headlines light up word by word above a phone that stands still. `ASO ad` is made to stop someone who
+`FRAMED video` is calm: the headlines light up word by word above a phone that stands still. `FRAMED ad` is made to stop someone who
 scrolls: an opening question, words that jump in, and the part that matters pops out of the phone. Ask which one the user
 wants, or make both; they are different files. If they only say "a video", make the calm one and offer the ad.
 
 ## Settings
 
-- `focus`, per slide, only for `ASO ad`: the part of the capture the headline is about, as [left, top, right, bottom],
+- `focus`, per slide, only for `FRAMED ad`: the part of the capture the headline is about, as [left, top, right, bottom],
   each from 0 to 1. It pops out of the phone, larger, while the line is read. Look at the capture and take one whole
   card, chart or group of buttons, with a little space around it and nothing cut through. Wide and low gets largest, but a whole card comes first.
-  `ASO ad preview` shows every part as it will pop out. Use that to check them, not a crop of your own.
-- `video.hook`, only for `ASO ad`: the opening line, read aloud over big letters before the first slide. See "An ad that sells" below.
+  `FRAMED ad preview` shows every part as it will pop out. Use that to check them, not a crop of your own.
+- `video.hook`, only for `FRAMED ad`: the opening line, read aloud over big letters before the first slide. See "An ad that sells" below.
   It is for the base language; for more, write `{"en-US": "...", "es-ES": "..."}`.
 - `video.name` and `video.icon` (path to the icon PNG, from the project folder) add an end card that says "On the App
   Store". Leave both out if the app is not live there. Without the icon the app's name is never said or shown, so if you
@@ -52,7 +52,7 @@ Any other voice, samples or a language: read `voice.md` in this folder first.
 
 ## The App Store's own video
 
-`ASO app-preview` makes an App Preview, the video on the App Store page. Apple's rules make it different from the ad:
+`FRAMED app-preview` makes an App Preview, the video on the App Store page. Apple's rules make it different from the ad:
 
 - Only what is in the app: each screen fills the whole picture, with its line on top. No phone, no circles, no opening question, no end card.
   Apple allows text and a voice over it, and music. Leave prices out of the lines.
@@ -88,10 +88,10 @@ People decide in the first two seconds, so build it like an ad and not like a to
 - Headlines say what the user gets ("Know who paid what"), not what the app has ("Expense list").
 - Give every slide a `focus`, so the part that proves the line is large enough to read on a phone.
 - The end card (`name` and `icon`) says where to get it.
-- TikTok, Reels and Shorts draw their own name, caption and buttons over the video. `ASO` keeps the headlines and the parts that pop out
+- TikTok, Reels and Shorts draw their own name, caption and buttons over the video. `FRAMED` keeps the headlines and the parts that pop out
   clear of them, so do not move them back to the edges.
 
-Run `ASO ad preview` before the user's yes: they see every scene, and you write the hook and the headlines below it.
+Run `FRAMED ad preview` before the user's yes: they see every scene, and you write the hook and the headlines below it.
 
 ## Look and listen
 

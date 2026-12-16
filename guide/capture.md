@@ -9,9 +9,9 @@
 5. Save each one, when the app is past its start screen and done loading. Then open the PNG and check that it shows the right screen:
 
 ```sh
-ASO snap home        # saves marketing/raw/home.png with a clean 9:41 status bar
-ASO snap de-DE/home  # the same screen in another language, into marketing/raw/de-DE/
-ASO snap home android   # from the running emulator or connected phone, into marketing/raw/android/
+FRAMED snap home        # saves marketing/raw/home.png with a clean 9:41 status bar
+FRAMED snap de-DE/home  # the same screen in another language, into marketing/raw/de-DE/
+FRAMED snap home android   # from the running emulator or connected phone, into marketing/raw/android/
 ```
 
 Pick screens with realistic sample data: no empty lists, login pages, debug text or real
@@ -21,7 +21,7 @@ into `marketing/raw/ipad/` once `ipad` is in `devices`, and is refused before th
 for every screen (a 13-inch iPad). An iPhone Duo Simulator saves into `marketing/raw/duo/` once `duo` is in `devices`. Open it
 flat first, with your Simulator tool or by asking the user: folded, the picture would be black, so the command refuses it. The app
 looks different there, so check that nothing is cut off or empty. Every device is held the way the app runs: for `landscape`, turn the Simulator first. If several
-Simulators run, the command lists them, so add the id. Upright iPhone pictures from `ASO shots` cut off about the bottom
+Simulators run, the command lists them, so add the id. Upright iPhone pictures from `FRAMED shots` cut off about the bottom
 6% of the screen, so keep nothing important there.
 
 ## Stop and ask

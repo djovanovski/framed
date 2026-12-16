@@ -153,9 +153,9 @@ def build_html(s, locale, slides, i, uri, art=()):
 
 def run(cfg, locales, raw_root, out_root):
     if cfg.get("shots", "landscape", default=False):
-        sys.exit("aso panorama is for portrait apps; use `aso shots` for this one")
+        sys.exit("framed panorama is for portrait apps; use `framed shots` for this one")
     if "duo" in shots.devices(cfg):
-        print("the iPhone Duo is left out, it lies flat: use `aso shots` for it")
+        print("the iPhone Duo is left out, it lies flat: use `framed shots` for it")
         if shots.devices(cfg) == ["duo"]:
             sys.exit(1)
     s = shots._merged(cfg.get("shots"))
@@ -165,7 +165,7 @@ def run(cfg, locales, raw_root, out_root):
     th, s["look"] = s["theme"], cfg.get("shots", "look", default="circles")
     if s["look"] not in LOOKS:
         sys.exit("shots.look: unknown %s -- known: %s" % (s["look"], ", ".join(LOOKS)))
-    mixable(th, "aso panorama")
+    mixable(th, "framed panorama")
     art = [(cfg.root / os.path.expanduser(p)) for p in config.listed(cfg.get("shots", "art", default=[])) if p]
     missing = [str(p) for p in art if not p.exists()]
     if missing:

@@ -2,7 +2,7 @@
 
 ## Plain or joined-up
 
-`ASO shots` puts every headline at the top centre (with `landscape`: left of the phone, above the iPad). `ASO panorama`
+`FRAMED shots` puts every headline at the top centre (with `landscape`: left of the phone, above the iPad). `FRAMED panorama`
 makes one long picture cut into slides. Ask which one the user wants, or make both; they go to different folders. It has two looks, `shots.look`:
 
 - `circles`: tilted phones, circles and art run across the cuts, and the headline moves around (top left, at the bottom
@@ -27,11 +27,11 @@ For both:
 ## More settings, inside `shots`
 
 - `duo` is the foldable iPhone Duo, open and lying flat. Apple asks for its pictures from April 2027 for apps built with the iOS 27.1
-  SDK or later; before that they are optional, and the store page then shows a badge for it. Only from `ASO shots`: `ASO panorama` leaves it out, the video and the banners use the iPhone.
+  SDK or later; before that they are optional, and the store page then shows a badge for it. Only from `FRAMED shots`: `FRAMED panorama` leaves it out, the video and the banners use the iPhone.
 - `landscape`: `true` for an app that runs sideways. Captures and pictures are then sideways too
-  (2868x1320, 2752x2064, 1920x1080); the video stays vertical and shows the phone lying down. Not for `ASO panorama`.
-- `art` (only for `ASO panorama`): pictures from the app's own project.
-- `look` (only for `ASO panorama`): `circles` (default) or `hills`.
+  (2868x1320, 2752x2064, 1920x1080); the video stays vertical and shows the phone lying down. Not for `FRAMED panorama`.
+- `art` (only for `FRAMED panorama`): pictures from the app's own project.
+- `look` (only for `FRAMED panorama`): `circles` (default) or `hills`.
 - `sizes`: only when a store changed its sizes and this tool is not updated yet, for example
   `{"iphone": [1320, 2868], "ipad": [2064, 2752]}` as [width, height]. Text and phone grow or shrink with it. If the store refuses
   a picture because of its size, or the user asks, read the sizes on the store's own page and never guess them:

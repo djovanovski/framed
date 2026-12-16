@@ -34,7 +34,7 @@ DEFAULTS = {
     "sizes": {},              # {"iphone": [1320, 2868]}, for a store that changed its sizes
     "rtl": [],
     "landscape": False,       # the app runs sideways, so do the captures and the pictures
-    "look": "circles",        # of `aso panorama`, see aso/panorama.py
+    "look": "circles",        # of `framed panorama`, see aso/panorama.py
     "html_attrs": True,       # dir and lang on <html>
     "virtual_time_budget": 2000,
 }

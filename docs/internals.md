@@ -17,7 +17,7 @@ export PATH="$HOME/framed/bin:$PATH"
 SKILL.md                the short guide an agent follows, with the main settings
 guide/                  the rest of it, one file per job, read only when needed
 skills/*/SKILL.md       `/framed:video`, `/framed:ad` and `/framed:banners`, one thing and nothing else; they send the agent to the guide above
-bin/aso                 the commands
+bin/framed                 the commands
 aso/config.py           finds and loads the app's marketing/aso.json
 aso/rawstore.py         where the raw captures are, per device and language
 aso/snap.py             Simulator or Android screen -> raw capture
@@ -38,16 +38,16 @@ tests/check.py          see "Checks"
 ## Commands
 
 ```sh
-aso config                     # aso.json as written, and where it and the app are
-aso raw [locales]              # where the raw captures are, and which ones are missing
-aso snap home                  # save the Simulator's screen as home.png in the raw folder
-aso snap de-DE/home            # the same screen in another language
-aso snap home android          # from the running emulator or the connected phone
-aso shots [locales]            # store pictures, for every device in shots.devices
-aso panorama [locales]         # the joined-up ones, into <shots.out>-panorama
-aso banners [locale] [slides]  # header.png and search.png for the App Store, feature.png for Google Play, into <shots.out>-banners
-aso video [locale] [slides]    # the calm video of those slides; without any: video.slides, or the first four
-aso ad [locale] [slides]       # the ad, from the same slides plus video.hook and the focus of each slide
+framed config                     # aso.json as written, and where it and the app are
+framed raw [locales]              # where the raw captures are, and which ones are missing
+framed snap home                  # save the Simulator's screen as home.png in the raw folder
+framed snap de-DE/home            # the same screen in another language
+framed snap home android          # from the running emulator or the connected phone
+framed shots [locales]            # store pictures, for every device in shots.devices
+framed panorama [locales]         # the joined-up ones, into <shots.out>-panorama
+framed banners [locale] [slides]  # header.png and search.png for the App Store, feature.png for Google Play, into <shots.out>-banners
+framed video [locale] [slides]    # the calm video of those slides; without any: video.slides, or the first four
+framed ad [locale] [slides]       # the ad, from the same slides plus video.hook and the focus of each slide
 ```
 
 The settings are in `marketing/aso.json`, in the current folder or any folder above; `$ASO_CONFIG` wins.
@@ -74,7 +74,7 @@ area, the other two outside it. `feature` has only the screens, no phones: Googl
 ## iPhone Duo
 
 `DEVICES["duo"]` in `aso/shots.py` is the open foldable, always wider than high. `simctl io screenshot` saves its inner screen also when
-it is folded, black and higher than wide, so `aso snap` looks at the size before it replaces a capture. The small outer screen
+it is folded, black and higher than wide, so `framed snap` looks at the size before it replaces a capture. The small outer screen
 (1398x2034) is not drawn.
 
 ## When a store changes its sizes
@@ -84,9 +84,9 @@ The sizes are in `DEVICES` and `LANDSCAPE` in `aso/shots.py` and in `KINDS` in `
 
 ## Video
 
-`aso video` reads each slide's headline aloud over its raw capture and writes a 1080x1920 mp4 in the app's
+`framed video` reads each slide's headline aloud over its raw capture and writes a 1080x1920 mp4 in the app's
 own colours. For a sideways app it stays vertical, with the phone lying down.
-`compose()` writes the page, with the scenes of `calm_scenes()` for `aso video` or `ad_scenes()` for `aso ad`. `popped()` works out where the part
+`compose()` writes the page, with the scenes of `calm_scenes()` for `framed video` or `ad_scenes()` for `framed ad`. `popped()` works out where the part
 in `focus` sits on the phone, and how large it can get.
 Everything runs on the Mac: Kokoro speaks, HyperFrames renders, ffmpeg sets the loudness. Without the voice, `aso/film.swift` makes
 the video alone. The page loads GSAP

@@ -1,4 +1,4 @@
-"""The README's moving long pictures: the real `aso panorama` pages, side by side, that build themselves and are then cut.
+"""The README's moving long pictures: the real `framed panorama` pages, side by side, that build themselves and are then cut.
 
 python3 joined.py <aso.json> <page.html>
 node film.mjs <page.html> 1760 640 <folder> 25 && cd <folder> && img2webp -loop 0 -kmin 20 -kmax 60 -lossy -q 72 -d 40 0*.png -o <repo>/assets/<name>.webp

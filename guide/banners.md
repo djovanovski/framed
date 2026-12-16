@@ -1,7 +1,7 @@
 # The wide pictures
 
 Since iOS 27 an App Store page can have a wide header on top (3840x1646), and the app a wide picture in search results (3840x2560).
-`ASO banners` makes both: the headline and a phone in the middle, two more phones beside them. `ASO banners 2 1 4` picks the
+`FRAMED banners` makes both: the headline and a phone in the middle, two more phones beside them. `FRAMED banners 2 1 4` picks the
 slides: the first one gives the headline and the phone next to it, the other two stand at the sides.
 
 With `"android"` in `shots.devices` it also makes `feature.png`, the feature graphic of Google Play (1024x500), from the Android captures.

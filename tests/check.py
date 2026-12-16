@@ -155,7 +155,7 @@ with tempfile.TemporaryDirectory() as tmp:
         (root / "aso.json").write_text(json.dumps({"shots": dict({"raw": "raw"}, **shots_cfg), "video": {"voice": voice} if voice else {}}))
         return config.Config(root / "aso.json", root=root)
 
-    # captures land where `aso shots` reads them, and odd names never reach a device
+    # captures land where `framed shots` reads them, and odd names never reach a device
     assert snap.target(app(), "home", "iphone") == root / "raw/home.png" == snap.target(app(), "en-US/home", "iphone")
     assert snap.target(app(), "de-DE/home", "ipad") == root / "raw/ipad/de-DE/home.png"
     for bad in ("", "--help", "-h", "../x", "a/--x", "/etc/x"):
@@ -266,7 +266,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert refuses(lambda: video.run(app(**inline), [])) and [p.read_text() for p in good.parent.iterdir()] == ["good"]
     video.subprocess, video.tools = real, tools
 
-    # `aso snap`: the kind of Simulator counts, not its name, and an iPad never replaces an iPhone capture
+    # `framed snap`: the kind of Simulator counts, not its name, and an iPad never replaces an iPhone capture
     said = []
 
     class Simctl:

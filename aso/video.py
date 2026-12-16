@@ -1,9 +1,9 @@
 """Voiced vertical video (1080x1920) from the same headlines and captures as the screenshots.
 
-`aso video` is the calm one. One scene per slide: the headline is read aloud, each word lights up as it
+`framed video` is the calm one. One scene per slide: the headline is read aloud, each word lights up as it
 is said, the capture stands in a phone below. An end card with icon, name and store closes it.
 
-`aso ad` is the loud one. It opens with a question in big letters (`hook`), words jump in as they are
+`framed ad` is the loud one. It opens with a question in big letters (`hook`), words jump in as they are
 said, the phone swings in, and the part of the screen the line is about comes out of it, larger (`focus`).
 
 Kokoro speaks (aso/voice.py), HyperFrames renders. Both are local and free.
@@ -12,25 +12,25 @@ macOS draws and saves it (aso/film.swift), so nothing has to be installed.
 
 Optional `video` section in aso.json:
     slides  slide numbers to use (default: the first four)
-    hook    only `aso ad`: a short opening line for the person the app is for, e.g. "Who paid last time?"
+    hook    only `framed ad`: a short opening line for the person the app is for, e.g. "Who paid last time?"
     name    app name for the end card; with `icon`, a path to the app icon
     music   a quiet bed under the voice: a file the user has the rights to, or false for none. Not set: music made
             here for the tone (aso/sound.py)
     sounds  false: no sound effects. Or only some of them: ["whoosh", "pop", "end"] (a screen comes in, a part jumps out, the end card)
     tone    calm, playful or bold: the music, the sounds and, in the ad, how the words and phones move.
-            Default: calm for `aso video`, playful for `aso ad`
+            Default: calm for `framed video`, playful for `framed ad`
     voice   a Kokoro voice (default af_heart), or one per locale: {"en-US": "am_michael", "es-ES": "em_alex"};
             other languages use the one in LANGUAGES. false: always without a voice
     out     where the mp4 goes (default marketing/video/video.mp4); the ad is ad.mp4 in the same folder
 
-For `aso ad` a slide in `shots.slides` can have `focus`: [left, top, right, bottom], the part of its capture to
+For `framed ad` a slide in `shots.slides` can have `focus`: [left, top, right, bottom], the part of its capture to
 show larger, each from 0 to 1.
 
-`aso app-preview` is the App Store's own video (App Previews): only the app's screens, full size, each line on top of its
+`framed app-preview` is the App Store's own video (App Previews): only the app's screens, full size, each line on top of its
 screen, a dissolve between them, no phone and no end card. 886x1920 (1920x886 for a sideways app), 15 to 30 seconds,
 into app-preview.mp4. Apple's rules: developer.apple.com/help/app-store-connect/reference/app-preview-specifications
 
-`aso video es-ES` reads that locale's headlines, into video-es-ES.mp4. At the end macOS
+`framed video es-ES` reads that locale's headlines, into video-es-ES.mp4. At the end macOS
 listens to the voice (aso/ear.swift) and the lines it heard differently are listed.
 """
 import difflib, html, json, os, pathlib, re, shlex, shutil, subprocess, sys, tempfile, unicodedata
@@ -109,7 +109,7 @@ def language(locale):
     try:
         return LANGUAGES[locale.split("-")[0]]
     except KeyError:
-        sys.exit("aso cannot speak %s. It speaks: %s. For a video without a voice, set video.voice to false" % (locale, ", ".join(sorted(LANGUAGES))))
+        sys.exit("Framed cannot speak %s. It speaks: %s. For a video without a voice, set video.voice to false" % (locale, ", ".join(sorted(LANGUAGES))))
 
 
 def spoken(headline, joined="and"):
@@ -125,7 +125,7 @@ def slides(cfg, locale):
     s = shots._merged(cfg.get("shots"))
     th = s["theme"]
     mixable = th.get("shapes") or all(shots.is_hex(c) for c in [th["bg"], th["muted"]] + th["grad"])
-    shapes = panorama.shape_colours(th) if mixable else None        # the circles of `aso panorama`
+    shapes = panorama.shape_colours(th) if mixable else None        # the circles of `framed panorama`
     raw = rawstore.folder(cfg, rawstore.resolve(cfg), phone(cfg), locale)
     return ([("%s %s" % (a, b), str(raw / (r + ".png"))) for _, r, a, b, _ in shots.slides_for(cfg, s, locale)],
             {"bg": s["theme"]["bg"], "fg": s["theme"]["fg"],
@@ -140,7 +140,7 @@ def phone(cfg):
     """The video shows a phone, so an iPad is skipped."""
     phones = [d for d in shots.devices(cfg) if d != "ipad"]
     if not phones:
-        sys.exit("aso video needs iPhone or Android captures; shots.devices has neither")
+        sys.exit("framed video needs iPhone or Android captures; shots.devices has neither")
     return phones[0]
 
 
@@ -248,7 +248,7 @@ def popped(box, tall, wide=False):
 
 
 def calm_scenes(clips, images, theme, icon, name, store):
-    """The scenes of `aso video`: (html, javascript, seconds, [(second, what the sound effect is for)])."""
+    """The scenes of `framed video`: (html, javascript, seconds, [(second, what the sound effect is for)])."""
     body, js, t, hits = [], [], 0.0, []
     for i, clip in enumerate(clips):
         length, at = LEAD + clip["seconds"] + TAIL, t + LEAD
@@ -277,7 +277,7 @@ def calm_scenes(clips, images, theme, icon, name, store):
 
 
 def store_scenes(clips, images, theme, pad=0.0):
-    """The scenes of `aso app-preview`: only the app's own screens, full size, the line on top, a dissolve between them.
+    """The scenes of `framed app-preview`: only the app's own screens, full size, the line on top, a dissolve between them.
     `pad` seconds more on each, so the whole is long enough for the App Store."""
     body, js, t = [], [], 0.0
     for i, clip in enumerate(clips):
@@ -299,7 +299,7 @@ def store_scenes(clips, images, theme, pad=0.0):
 
 
 def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone="playful"):
-    """The scenes of `aso ad`, the same way. With `hook` the first clip is the opening line."""
+    """The scenes of `framed ad`, the same way. With `hook` the first clip is the opening line."""
     body, js, t, hits, m = [], [], 0.0, [], MOTION[tone]
     phone = '<div class="phone"%s><img src="%s"><div class="shade"></div></div>'
     peek = "y:%d,rotation:-7" % (560 if wide else 760)          # the first phone waits here, under the opening line
@@ -367,7 +367,7 @@ def ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone="
 def compose(clips, images, theme, icon=None, name=None, sounds=(), store="On the App Store", wide=False, ad=False, hook=False, focus=None, tone="playful",
             app_store=False, pad=0.0):
     """The HyperFrames page, its length and when the sound effects go. Clips beyond the images are the end card; `ad`, `hook`, `focus`
-    and `tone` are for `aso ad`. `focus`: {image number: (box, height by width)}. `sounds`: [(src, volume)] that play from the start.
+    and `tone` are for `framed ad`. `focus`: {image number: (box, height by width)}. `sounds`: [(src, volume)] that play from the start.
     `app_store`: the App Store's own video, `pad` seconds longer each scene. Pure, so it can be tested."""
     body, js, t, hits = (store_scenes(clips, images, theme, pad) if app_store
                          else ad_scenes(clips, images, theme, icon, name, store, wide, hook, focus, tone) if ad
@@ -534,14 +534,14 @@ def run(cfg, args, ad=False, app_store=False):
     numbers = args
     quiet = no_voice(cfg, locale)
     if quiet and locale in (cfg.get("shots", "rtl", default=None) or []):
-        sys.exit("aso video cannot write from right to left yet")
+        sys.exit("framed video cannot write from right to left yet")
     voice = None if quiet else voice_for(cfg, locale)
     joined = LANGUAGES.get(locale.split("-")[0], (None, None, "&"))[2]
     every, theme = slides(cfg, locale)
     if app_store and phone(cfg) == "android":
-        sys.exit("Google Play shows a YouTube video, not its own: make `aso ad` or `aso video` and put that on YouTube")
+        sys.exit("Google Play shows a YouTube video, not its own: make `framed ad` or `framed video` and put that on YouTube")
     if not shots.is_hex(theme["accent"]):
-        sys.exit("aso video needs the accent colour as hex, e.g. #FFD27A, not %s" % theme["accent"])
+        sys.exit("framed video needs the accent colour as hex, e.g. #FFD27A, not %s" % theme["accent"])
     numbers = list(numbers or config.listed(cfg.get("video", "slides", default=range(1, min(TYPICAL, len(every)) + 1))))
     chosen = pick(every, numbers)
     boxes = pick([focus_of(x) for x in cfg.get("shots", "slides")], numbers) if ad else []

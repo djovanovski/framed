@@ -59,10 +59,10 @@ def android_png():
 
 
 def target(cfg, wanted, device):
-    """'home' or 'de-DE/home' -> the file that `aso shots` will read for that device and locale."""
+    """'home' or 'de-DE/home' -> the file that `framed shots` will read for that device and locale."""
     ok = re.match(r"^(?:([A-Za-z]{2,3}(?:-\w+)*)/)?(\w[\w-]*)$", wanted)
     if not ok:
-        sys.exit("usage: aso snap [locale/]<screen-name> [simulator name or id | android], e.g. `aso snap home` or `aso snap de-DE/home`")
+        sys.exit("usage: framed snap [locale/]<screen-name> [simulator name or id | android], e.g. `framed snap home` or `framed snap de-DE/home`")
     locale, name = ok.groups()
     return rawstore.folder(cfg, rawstore.resolve(cfg), device, locale or cfg.base_locale) / (name + ".png")
 
@@ -77,7 +77,7 @@ def run(cfg, args):
         out.write_bytes(png)
         print("wrote", out)
         if "android" not in shots.devices(cfg):
-            print("`aso shots` does not draw it yet: add \"android\" to shots.devices in aso.json")
+            print("`framed shots` does not draw it yet: add \"android\" to shots.devices in aso.json")
         return
     target(cfg, args[0], "iphone")       # a bad name stops here, before any Simulator is touched
     listing = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "booted", "-j"]))

@@ -72,11 +72,11 @@ def run(cfg, args, raw_root, out_root):
     jobs = [(d, kinds) for d, kinds in ((next((d for d in wanted if d in ("iphone", "ipad")), None), ("header", "search")),
                                         ("android" if "android" in wanted else None, ("feature",))) if d]
     if not jobs:
-        sys.exit("aso banners needs \"iphone\", \"ipad\" or \"android\" in shots.devices")
+        sys.exit("framed banners needs \"iphone\", \"ipad\" or \"android\" in shots.devices")
     pages, missing = [], []
     for device, kinds in jobs:
         s = shots.for_device(shots._merged(cfg.get("shots")), device)
-        panorama.mixable(s["theme"], "aso banners")
+        panorama.mixable(s["theme"], "framed banners")
         slides = shots.slides_for(cfg, s, locale)
         numbers = args or config.listed(cfg.get("shots", "banners", default=range(1, min(3, len(slides)) + 1)))
         chosen = video.pick(slides, numbers)[:3]

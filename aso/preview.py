@@ -1,4 +1,4 @@
-"""`aso shots preview`, `aso ad preview` ...: everything in one small picture, to look at before the user says yes.
+"""`framed shots preview`, `framed ad preview` ...: everything in one small picture, to look at before the user says yes.
 
 It goes into the temporary folder, and the agent opens it once it is right. The pictures and videos in the project stay as they are.
 """
