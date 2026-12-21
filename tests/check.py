@@ -394,12 +394,30 @@ for device in ("iphone", "ipad", "android"):
     for kind, box in itertools.product("rv", ([0, 0, 1, 1], [.05, .4, .95, .6], [.8, .95, 1, 1], [0, 0, .1, .05])):
         x, y, w, h, size = ribbon.part(s, box, ribbon.place(s, kind, ""))
         assert size == 1 or size > 1 and x >= 0 and y >= 0 and y + h <= ch and h <= .341 * ch, (device, kind, box)
+    # a slide's own art is whole in its picture, only there, larger than on a cut, and clear of the card
+    for spot, tall in itertools.product(ribbon.SPOTS, (1, 1.6)):
+        own = [None, ("watch.png", spot, tall)] + [None] * 4
+        pages = [ribbon.build_html(s, "en-US", deck[:6], i, str, ["sun"], focus, [["one"]] * 6, own, [1]) for i in range(6)]
+        assert ["watch.png" in d for d in pages] == [False, True] + [False] * 4 and "sun" in pages[1]
+        x, y, w = map(float, re.search(r'class="own".*?left:([\d.]+)px;top:([\d.]+)px;width:([\d.]+)px', pages[1]).groups())
+        assert x >= 0 and x + w <= cw and y >= ch * ribbon.HEAD_TOP + ribbon.headline(s, "") and y + w * tall <= ch, (device, spot, tall)
+        assert w > ribbon.CUT_ART * cw, (device, spot, tall, w / cw)
+        card = re.search(r'class="part" style="left:([\d.]+)px;top:([\d.]+)px;width:([\d.]+)px;height:([\d.]+)px', pages[1])
+        if card:
+            top, high = float(card.group(2)), float(card.group(4))
+            assert y >= top + high or y + w * tall <= top, (device, spot, tall)
+    assert ribbon.own_place(s, "top-left", 1, [(0, 0, cw, ch)]) is None
 with tempfile.TemporaryDirectory() as tmp:
     pathlib.Path(tmp, "marketing").mkdir()
     for tags, fine in ((["Works offline"], True), ("One", True), (["a", "b", "c"], False), (["x" * 27], False), ([4.8], False)):
         path = pathlib.Path(tmp, "marketing/aso.json")
         path.write_text(json.dumps({"shots": {"slides": [{"name": "01", "tags": tags}]}}))
         assert bool(refuses(lambda: ribbon.tags_for(config.Config(path), "en-US"))) != fine, tags
+    pathlib.Path(tmp, "a.svg").write_text('<svg viewBox="0 0 100 150"/>')
+    for art, fine in (({"src": "a.svg", "spot": "top-left"}, True), ({"src": "a.svg"}, True), ("a.svg", False), ({"src": "b.svg"}, False), ({"src": "a.svg", "spot": "middle"}, False)):
+        path.write_text(json.dumps({"shots": {"slides": [{"name": "01", "art": art}]}}))
+        assert bool(refuses(lambda: ribbon.own_for(config.Config(path)))) != fine, art
+        assert not fine or ribbon.own_for(config.Config(path))[0][2] == 1.5
 
 # on every device, with any screen and any text, the phone is whole and clear of the headline and the circle
 for s, shapes in ((shots._merged({}), (2622 / 1206., 1334 / 750.)), (shots.for_device(shots._merged({}), "ipad"), (4 / 3., 2266 / 1488.)),

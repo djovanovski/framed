@@ -177,5 +177,6 @@ def run(cfg, locales, raw_root, out_root):
         from . import video         # it imports this file
         focus = [video.focus_of(x) for x in cfg.get("shots", "slides")]
         tags = {x: ribbon.tags_for(cfg, x) for x in locales}
-        page = lambda s, locale, *a: ribbon.build_html(s, locale, *a, art=uris, focus=focus, tags=tags[locale])
+        own, tall = ribbon.own_for(cfg), [ribbon.ratio(p) for p in art]
+        page = lambda s, locale, *a: ribbon.build_html(s, locale, *a, art=uris, focus=focus, tags=tags[locale], own=own, tall=tall)
     shots.run(cfg, locales, raw_root, out_root, page=page, without=["duo"])

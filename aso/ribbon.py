@@ -5,16 +5,19 @@ headline above it, and every fourth hangs down from the top with the headline be
 
 focus  the part of the capture that comes out of the phone, larger, the same setting as for `framed ad`
 tags   one or two short words on small labels, e.g. the proof on the first slide
+art    one drawing or cut-out that stays whole inside this picture; `shots.art` is what floats on the cuts
 """
-import json, math, sys
+import json, math, os, re, sys
 
-from . import config, shots
+from . import config, rawstore, shots
 
 HEAD_TOP, HEAD_WIDTH = .055, .90
 BIG = 1.36              # the second headline line, against the other looks
 SMALL = .62             # the first line, against the second
 HALF, STRANDS, STEP = .105, 48, 24          # half the band's width in canvas heights, its threads, points in one picture
 TAG_MAX = 26
+CUT_ART, OWN_ART, EDGE = .24, .32, .03      # widths in canvas widths: art on a cut, art inside a picture, and its distance from the sides
+SPOTS = ("top-left", "top-right", "bottom-left", "bottom-right")
 
 PAGE = """<!doctype html><html lang="{locale}"><head><meta charset="utf-8"><style>
 html,body{{margin:0;width:{cw}px;height:{ch}px;overflow:hidden;background:{bg}}}
@@ -91,8 +94,8 @@ def band(s, i):
 
 def place(s, kind, sub):
     """(left, top, width) of the large phone in px. Whole if there is room; a high screen runs off the picture, but at least 88% of it is there."""
-    (cw, ch), ty, pad, tall = s["canvas"], s["type"], s["phone"]["pad"], s["tall"]
-    text = (1 + SMALL) * 1.06 * BIG * ty["h1"] + (22 + 2 * 1.3 * ty["sub"] if sub else 0)
+    (cw, ch), pad, tall = s["canvas"], s["phone"]["pad"], s["tall"]
+    text = headline(s, sub)
     room = ch * (1 - HEAD_TOP - .105) - text                # from the headline to the other edge, with some band to see between
     wide = min(.74 * cw, (room / .88 - 2 * pad) / tall + 2 * pad)
     high = (wide - 2 * pad) * tall + 2 * pad
@@ -115,12 +118,40 @@ def part(s, box, spot):
     return (cw - bw) / 2, max(low, min(y, high)), bw, bh, size
 
 
-def build_html(s, locale, slides, i, uri, art=(), focus=(), tags=()):
+def headline(s, sub):
+    """The most height the headline takes, in px."""
+    return (1 + SMALL) * 1.06 * BIG * s["type"]["h1"] + (22 + 2 * 1.3 * s["type"]["sub"] if sub else 0)
+
+
+def tag_box(s, k, y, text):
+    """About where label k is: (left, top, right, bottom)."""
+    cw, size = s["canvas"][0], 1.12 * s["type"]["sub"]
+    wide = size * (1.8 + sum(1 if ord(c) > 0x2e7f else .62 for c in text))
+    left = cw * .035 if k == 0 else cw * .965 - wide
+    return left, y - .3 * size, left + wide, y + 2.4 * size         # it is tilted a little
+
+
+def own_place(s, spot, tall, taken):
+    """(left, top, width) of art inside a picture: from its corner towards the other end, the first place that is free. Smaller if there is none."""
+    cw, ch = s["canvas"]
+    gap, wide = .012 * ch, OWN_ART * cw
+    while wide >= .16 * cw:
+        high = wide * tall
+        left = EDGE * cw if spot.endswith("left") else cw * (1 - EDGE) - wide
+        steps = range(int(EDGE * cw), int(ch - EDGE * cw - high) + 1, 8)
+        for y in steps if spot.startswith("top") else reversed(steps):
+            if all(left >= r + gap or left + wide <= l - gap or y >= b + gap or y + high <= t - gap for l, t, r, b in taken):
+                return left, y, wide
+        wide *= .94
+
+
+def build_html(s, locale, slides, i, uri, art=(), focus=(), tags=(), own=(), tall=()):
     th, ty, ph = s["theme"], s["type"], s["phone"]
     cw, ch = s["canvas"]
     kinds, things = layouts(len(slides)), [band(s, i)]
     phone = '<div class="phone" style="z-index:%d;left:%.1fpx;top:%.1fpx;width:%.1fpx;transform:rotate(%ddeg)"><img src="%s"></div>'
     label = 1.12 * ty["sub"]
+    taken = [(0, 0, cw, ch * HEAD_TOP + headline(s, slides[i][4])) if kinds[i] != "v" else (0, ch * (1 - HEAD_TOP) - headline(s, slides[i][4]), cw, ch)]
     for n in range(max(0, i - 1), min(len(slides), i + 2)):         # the neighbours too: a phone or a shadow can cross the cut
         shift, kind, raw = (n - i) * cw, kinds[n], uri(slides[n][1])
         left, top, wide = spot = place(s, kind, slides[n][4])
@@ -141,17 +172,30 @@ def build_html(s, locale, slides, i, uri, art=(), focus=(), tags=()):
                 things.append('<div class="part" style="left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;border-radius:%dpx"><img src="%s" style="width:%.1fpx;left:%.1fpx;top:%.1fpx"></div>' % (
                     shift + x, y, bw, bh, ph["inner_radius"] * .36, raw, w, -box[0] * w, -box[1] * w * s["tall"]))
                 ys = y - 1.5 * label, y + bh - .5 * label           # on the corners of the enlarged part
+                if n == i:
+                    taken.append((x, y, x + bw, y + bh))
         for k, text in enumerate(words):                            # the first on the left, the second lower on the right
             things.append('<div class="tag" style="z-index:7;%s:%dpx;top:%dpx;transform:rotate(%ddeg)">%s</div>' % (
                 ("left", "right")[k], cw * .035 + (shift, -shift)[k], ys[k], (-4, 4)[k], shots.shown(text)))
+            if n == i:
+                taken.append(tag_box(s, k, ys[k], text))
     _, _, l1, l2, sub_text = slides[i]
     kind = kinds[i]
     if art:                                                 # one on every cut, floating on the band
-        size = cw * .24
+        size = cw * CUT_ART
         for cut in (i, i + 1):
             if 0 < cut < len(slides):
                 things.append('<img alt="" src="%s" style="position:absolute;z-index:5;width:%dpx;left:%dpx;top:%dpx;transform:translateY(-50%%)">' % (
                     art[(cut - 1) % len(art)], size, round((cut - i) * cw - size / 2), middle(cut) * ch - HALF * ch))
+                x, y = (cut - i) * cw, (middle(cut) - HALF) * ch
+                high = size * (tall[(cut - 1) % len(art)] if tall else 1)
+                taken.append((x - size / 2, y - high / 2, x + size / 2, y + high / 2))
+    if i < len(own) and own[i]:
+        src, spot, ratio = own[i]
+        found = own_place(s, spot, ratio, taken)
+        if not found:
+            sys.exit("art of slide %s: no free place on the %s side. Try the other side, a smaller focus or fewer tags" % (slides[i][0], spot.split("-")[1]))
+        things.append('<img class="own" alt="" src="%s" style="position:absolute;z-index:5;left:%.1fpx;top:%.1fpx;width:%.1fpx">' % ((src,) + found))
     side = round(cw * (1 - HEAD_WIDTH) / 2)
     h1, room = round(ty["h1"] * BIG), cw - 2 * side
     return PAGE.format(
@@ -161,6 +205,32 @@ def build_html(s, locale, slides, i, uri, art=(), focus=(), tags=()):
         drop=round(ch * .018), blur=round(ch * .035), pull=round(ch * .008), things="\n".join(things),
         l1=shots.shown(l1), l2=shots.shown(l2), sub_text=shots.shown(sub_text),
         script=shots._SCRIPT.format(ls=ty["letter_spacing"], h1=h1, h1w=room, h1min=ty["h1_min"], sub=ty["sub"], submin=ty["sub_min"]))
+
+
+def ratio(path):
+    """Height by width of a PNG or an SVG."""
+    if path.suffix.lower() == ".svg":
+        box = re.search(r'viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)', path.read_text())
+        return float(box.group(2)) / float(box.group(1)) if box else 1
+    w, h = rawstore.size(path) or (1, 1)
+    return h / float(w)
+
+
+def own_for(cfg):
+    """The art inside each picture, (address, spot, height by width) or None, from the slide's own `art`."""
+    out = []
+    for slide in cfg.get("shots", "slides"):
+        art = slide.get("art")
+        if art is None:
+            out.append(None)
+            continue
+        if not (isinstance(art, dict) and isinstance(art.get("src"), str) and art.get("spot", SPOTS[3]) in SPOTS):
+            sys.exit('art of slide %s has to be {"src": a PNG or SVG, "spot": %s}, not %s' % (slide["name"], " or ".join(SPOTS), json.dumps(art)))
+        path = cfg.root / os.path.expanduser(art["src"])
+        if not path.is_file():
+            sys.exit("art of slide %s: missing %s" % (slide["name"], path))
+        out.append((path.resolve().as_uri(), art.get("spot", SPOTS[3]), ratio(path)))
+    return out
 
 
 def tags_for(cfg, locale):

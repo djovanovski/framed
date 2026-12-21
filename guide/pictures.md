@@ -36,6 +36,9 @@ For all of them:
 - `look` (only for `FRAMED panorama`): `circles` (default), `hills` or `ribbon`.
 - `focus` and `tags`, per slide (only for the `ribbon` look): `focus` is the part of the capture that comes out of the phone, larger (not on the first picture or an iPad), as [left, top, right, bottom] from 0 to 1,
   the same one `FRAMED ad` uses. `tags` is one or two short labels, up to 26 characters, for example `["Works offline"]`. They are claims too. In another language they go in the headlines file, next to `line1`.
+- `art` on a slide (only for the `ribbon` look): one drawing or cut-out that stays whole inside that picture, for example an Apple Watch with the app on it: `{"src": "marketing/art/watch.png", "spot": "bottom-right"}`.
+  `spot` is `top-left`, `top-right`, `bottom-left` or `bottom-right` (the default). It goes to the first free place from that corner, clear of the headline, `focus`, the labels and the art on the cuts, and may cover a corner of the phone.
+  Look at it, and try another corner if it hides something. Use this for anything that must not be cut in two; `shots.art` always sits on the cuts.
 - `sizes`: only when a store changed its sizes and this tool is not updated yet, for example
   `{"iphone": [1320, 2868], "ipad": [2064, 2752]}` as [width, height]. Text and phone grow or shrink with it. If the store refuses
   a picture because of its size, or the user asks, read the sizes on the store's own page and never guess them:
