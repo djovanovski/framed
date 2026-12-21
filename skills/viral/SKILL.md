@@ -23,7 +23,8 @@ and `FRAMED` is `ROOT/bin/framed`.
    The proof goes in `tags`. Its screen and the one of slot 2 are both shown.
 3. **Slot 2: the main function.** What people open the app for, with its best screen.
 4. **Slot 3: the feature people share.** The one someone would show a friend.
-5. **The rest: what other apps lack.** One each, 5 to 8 pictures in all.
+5. **The rest: what other apps lack.** One each. Make as many pictures as there are good, different screens: 5 to 10 in all,
+   which is the most the App Store takes (Google Play: 8). The user says how many? Do that. No good screen for another one? Take a new capture, never a second one of the same.
 
 One short headline for each picture: `line1` small, up to about 22 characters, `line2` large, up to about 12. No `sub`.
 
