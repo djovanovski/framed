@@ -38,6 +38,27 @@ It is not allowed to make things up. Every line has to be true in your code or y
 > [!NOTE]
 > **The baby app on this page belongs to the creator of Framed and is shown only for demo purposes. Your app goes there.** Framed uses your own screens, your colours, your icon and your app's name. Claude writes the headlines, the opening question and what the voice says, from what your app really does. You read it all first and say yes, or change it.
 
+## A set that sells, in five steps
+
+<p align="center">
+  <img src="assets/viral.webp" width="880" alt="Ten store pictures for a heart rate training app, in two rows of five. One silky green and blue band flows through all of them. The first shows two phones, the headline The Zone 2 coach for rides and runs, and two small labels. On the others a part of the screen comes out of the phone: the live chart, an answer from the coach, the Lock Screen card, the week plan."><br>
+  <sub>Real screens from Zone 2 Base, another app by the creator of Framed. Yours show your app, in your colours.</sub>
+</p>
+
+Type `/framed:viral` in your app's folder. It makes 5 to 10 pictures, in this order:
+
+| | What it shows | Who knows it |
+|---|---|---|
+| 1. Background | one band in your brand colour, through every picture | Framed, from your app |
+| 2. First picture | your app in one sentence, and proof | Framed writes the sentence, you give the proof |
+| 3. Second picture | the main function | Framed, from your app |
+| 4. Third picture | the feature people share | Framed suggests one, you decide |
+| 5. The rest | what other apps don't have | Framed suggests some, you decide |
+
+Proof is a real rating, a real number or an award. Have none yet? Then it uses a fact it can check in your app, like "Works offline". It never makes one up.
+
+You see everything in one picture first and say yes, or change it. The store pictures you already have stay as they are. Want a certain number? `/framed:viral 10 pictures`.
+
 ## Hear it
 
 There are three kinds of video. Click one to play it with sound.
@@ -53,7 +74,7 @@ There are three kinds of video. Click one to play it with sound.
   &nbsp;&nbsp;
   <a href="assets/app-preview.mp4"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/app-preview.png">
-    <img src="assets/app-preview.webp" width="260" alt="The App Store preview. Each screen of the app fills the picture with its line on top, and one screen dissolves into the next."></picture></a>
+    <img src="assets/app-preview.webp" width="260" alt="The App Store preview. Each screen of the app fills the picture, its line sits on it in a small label, and one screen dissolves into the next."></picture></a>
 </p>
 <p align="center"><sub>Demo videos only. They show the creator's own app. Yours show your app, your icon and your lines.</sub></p>
 
@@ -100,7 +121,7 @@ Turn any of them off: `/framed:ad without the whoosh`, or `without sounds`. Don'
 
 The App Store page can play a video before your pictures, an App Preview. Apple is strict about it, so `/framed:app-preview` makes it differently from the ad:
 
-- Only your app: each screen fills the picture, with its line on top. No phone around it, no end card.
+- Only your app: each screen fills the picture, with its line in a small label on it. No phone or colour band around it, because Apple turns that down, and no end card.
 - 886 × 1920, the size Apple takes for every iPhone, 15 to 30 seconds, with a soft dissolve between screens.
 - The file is the way Apple wants it: H.264, 30 frames a second, stereo sound.
 
@@ -206,17 +227,7 @@ Use plain screenshots, as PNG files: only the app's screen, without a headline o
 
 `framed panorama` makes one long picture and cuts it into store pictures, so they join up when people swipe. There are three looks. Say which one you want, or ask for more than one.
 
-### A set that sells, in five steps
-
-`/framed:viral` makes the ribbon set in this order:
-
-1. The background: one band in your brand colour, through every picture.
-2. Slot 1: your app in one sentence, and proof.
-3. Slot 2: the main function.
-4. Slot 3: the feature people share.
-5. The rest: what other apps don't have.
-
-It fills in what it can from your app and asks you for the rest. Proof is always yours: a real rating, a real number, or a fact it can check. The pictures you already have stay as they are.
+`/framed:viral` uses the ribbon, and also decides [what goes on each picture](#a-set-that-sells-in-five-steps).
 
 ### Something of your own
 
@@ -255,6 +266,13 @@ Type this in Claude Code:
 ```
 
 You do this once, and it works in every project. Pictures and videos work right away. Only the voice is an extra: 1.3 GB, once, and it asks first.
+
+Already have it? Get the newest version, then start a new session:
+
+```sh
+claude plugin marketplace update framed
+claude plugin update framed@framed
+```
 
 Only want it in one app? Put it inside that app's folder instead:
 
@@ -307,9 +325,10 @@ Only want one thing? Type its command, and steer it with a few words:
 /framed:app-preview
 /framed:banners
 /framed:viral
+/framed:viral 10 pictures
 ```
 
-In a few seconds it opens one picture with everything, so you see it before you decide. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`, with the text for your post.
+In a few seconds it opens one picture with everything, so you see it before you decide. After your yes, the pictures land in `marketing/screenshots` in that same folder (the ones from `/framed:viral` in `marketing/screenshots-viral-panorama`), and the video in `marketing/video`, with the text for your post.
 
 ### What you need
 
@@ -342,7 +361,7 @@ It is a few small commands, and you can run them yourself: clone this repo and u
 | `framed snap home` | saves the Simulator's screen as `home.png` |
 | `framed snap home android` | the same, from Android |
 | `framed shots` | makes the store pictures |
-| `framed panorama` | makes the joined-up ones, in their own folder |
+| `framed panorama` | makes the joined-up ones, in their own folder: `circles`, `hills` or `ribbon` |
 | `framed banners` | makes the App Store header and search picture, and the Google Play feature graphic |
 | `framed video 1 3 5` | makes the calm video from slides 1, 3 and 5 |
 | `framed video es-ES` | makes it in Spanish, from your Spanish headlines |

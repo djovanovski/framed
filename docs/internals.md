@@ -23,6 +23,7 @@ aso/rawstore.py         where the raw captures are, per device and language
 aso/snap.py             Simulator or Android screen -> raw capture
 aso/shots.py            store pictures for iPhone, iPad and Android, upright or sideways
 aso/panorama.py         the same slides as one long picture that runs across the cuts
+aso/ribbon.py           its third look: the flowing band, large phones, enlarged parts and labels
 aso/chrome.py           HTML page -> PNG, with headless Chrome
 aso/preview.py          `aso ... preview`: everything in one small picture, before the user says yes
 aso/video.py            headlines, captures and colours -> voiced mp4
@@ -64,7 +65,7 @@ The settings are in `marketing/aso.json`, in the current folder or any folder ab
 Every slide is its own page that also holds its neighbours' phones, circles and art, moved by whole
 picture widths, so both sides of a cut show the same thing. `place()` in `aso/panorama.py` works out how big a
 phone can be: whole, so the app's tab bar shows, and clear of the headline and the circle. It is for
-upright apps in left-to-right languages. `LOOKS` has the two looks; `hills()` draws one hill as wide as all pictures together.
+upright apps in left-to-right languages. `LOOKS` has two of the looks; `hills()` draws one hill as wide as all pictures together. The third, `ribbon`, is in `aso/ribbon.py`.
 
 ## The wide pictures
 

@@ -54,7 +54,7 @@ Any other voice, samples or a language: read `voice.md` in this folder first.
 
 `FRAMED app-preview` makes an App Preview, the video on the App Store page. Apple's rules make it different from the ad:
 
-- Only what is in the app: each screen fills the whole picture, with its line on top. No phone, no circles, no opening question, no end card.
+- Only what is in the app: each screen fills the whole picture, with its line on it in a small label. No phone, no band of colour (Apple turns down framing), no circles, no opening question, no end card.
   Apple allows text and a voice over it, and music. Leave prices out of the lines.
 - 886x1920 (1920x886 for a sideways app), the size for every iPhone. 15 to 30 seconds: shorter, and each screen stays longer; longer, and it
   stops and asks for fewer slides. 3 to 6 slides is about right.
