@@ -85,6 +85,7 @@ with tempfile.TemporaryDirectory() as d:
 # the App Store's own video: Apple's size, only the screens (no phone, no end card), a dissolve, longer scenes when it is too short
 store, slow, none = video.compose(clips, ["a.png", "b.png"], theme, app_store=True, pad=1.5)
 assert 'data-width="886" data-height="1920"' in store and 'class="phone"' not in store and "On the App Store" not in store and none == []
+assert "linear-gradient(" not in store.split(".store .screen")[1] and "backdrop-filter" in store   # a label, no band: Apple rejects framing
 assert 'tl.from("#s1",{opacity:0' in store and 'tl.from("#s0",{opacity:0' not in store and abs(slow - total - 3) < 1e-6
 assert 'data-width="1920" data-height="886"' in video.compose(clips, ["a.png", "b.png"], theme, app_store=True, wide=True)[0]
 assert video.moments(clips, 1.5)[0] == video.moments(clips)[0] + 1.5

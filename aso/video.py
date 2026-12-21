@@ -98,8 +98,9 @@ AD = """.ad .w{display:inline-block;opacity:1}.ad .first .w{opacity:.62}.ad .hoo
 
 
 STORE = """.store .screen{position:absolute;inset:0;width:100%%;height:100%%;object-fit:cover;transform-origin:50%% 65%%}
-.store .head{top:0;left:0;right:0;height:auto;padding:130px 70px 150px;font-size:78px;background:linear-gradient(%(bg)s 68%%,transparent)}
-.store.wide .head{padding:60px 200px 110px;font-size:64px}
+.store .head{top:150px;left:50px;right:50px;height:auto;font-size:66px}
+.store .head div{padding:22px 34px;border-radius:40px;background:rgba(%(bg_rgb)s,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.store.wide .head{top:50px;left:300px;right:300px;font-size:56px}
 """
 PREVIEW_SIZE = {False: (886, 1920), True: (1920, 886)}      # App Previews for every iPhone, upright and sideways
 PREVIEW_SECONDS = (15, 30)
@@ -382,7 +383,7 @@ def compose(clips, images, theme, icon=None, name=None, sounds=(), store="On the
         theme = dict(theme, font="aso-ui,system-ui," + theme["font"])
     more = blobs = ""
     if app_store:
-        more = STORE % theme
+        more = STORE % dict(theme, bg_rgb=shots._rgb(theme["bg"]))   # a label on the capture, never a band: Apple rejects framing
     elif ad:
         more = AD % theme
         blobs = "".join('<div class="blob" id="b%d" style="background:%s"></div>' % (i, c) for i, c in enumerate(
