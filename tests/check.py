@@ -1,7 +1,7 @@
 """python3 tests/check.py -- headline text, slide picking, word timing and page layout. No voice or render needed."""
 import array, itertools, json, math, os, pathlib, re, struct, sys, tempfile, types, wave
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from aso import banners, chrome, config, panorama, preview, rawstore, shots, snap, sound, video, voice
+from aso import banners, chrome, config, panorama, preview, rawstore, ribbon, shots, snap, sound, video, voice
 
 
 def refuses(run):
@@ -374,6 +374,32 @@ for i, two in enumerate(zip(drawn, drawn[1:])):
     left, right = [{(a, int(x) + (i + n) * 1320, b) for a, x, b in re.findall(r"(<\w+ [^<]*)left:(-?\d+)px;(top:[^>]*>)", d)} for n, d in enumerate(two)]
     assert len(left & right) == 4 + (i < len(deck) - 2), (i, left & right)     # hills, two phones' frames, the art of the cuts both can see
 assert all(("color:#0B0D0A" in d) == (i % 2 == 1) for i, d in enumerate(drawn))        # on the hill the text is as dark as the background
+
+# ribbon: both sides of a cut show the same band, phones and labels, and no headline is on the band
+assert ribbon.layouts(6) == list("hrrvrr")
+silk, focus = dict(wide, look="ribbon"), [None, [.05, .4, .95, .6]] * 3
+for device in ("iphone", "ipad", "android"):
+    s = dict(shots.for_device(silk, device), tall=1.6)
+    (cw, ch), drawn = s["canvas"], [ribbon.build_html(s, "en-US", deck[:6], i, str, ["sun"], focus, [["one", "two"]] * 6) for i in range(6)]
+    for i, two in enumerate(zip(drawn, drawn[1:])):
+        points, things = [], []
+        for n, d in enumerate(two):
+            points.append(set(re.findall(r"-?[\d.]+ -?[\d.]+", d[d.index("<path"):])))
+            things.append({(a, round(float(x) + (i + n) * cw), b) for a, x, b in re.findall(r"(<\w+ [^<]*?)left:(-?[\d.]+)px;(top:[^>]*>)", d) if "svg" not in a})
+        assert {"%.1f %.1f" % ribbon.thread(s, i + 1, v / 24.) for v in range(-24, 25)} <= points[0] & points[1], (device, i)
+        assert len(things[0] & things[1]) >= (4 if device == "ipad" else 5), (device, i)     # two phones, two labels, an enlarged part
+    assert ('class="part"' in drawn[1]) == (device != "ipad")
+    for x, y in (ribbon.thread(s, n / 40., v) for n in range(400) for v in (-1, 1)):
+        assert .17 * ch < y < .79 * ch, (device, x, y)
+    for kind, box in itertools.product("rv", ([0, 0, 1, 1], [.05, .4, .95, .6], [.8, .95, 1, 1], [0, 0, .1, .05])):
+        x, y, w, h, size = ribbon.part(s, box, ribbon.place(s, kind, ""))
+        assert size == 1 or size > 1 and x >= 0 and y >= 0 and y + h <= ch and h <= .341 * ch, (device, kind, box)
+with tempfile.TemporaryDirectory() as tmp:
+    pathlib.Path(tmp, "marketing").mkdir()
+    for tags, fine in ((["Works offline"], True), ("One", True), (["a", "b", "c"], False), (["x" * 27], False), ([4.8], False)):
+        path = pathlib.Path(tmp, "marketing/aso.json")
+        path.write_text(json.dumps({"shots": {"slides": [{"name": "01", "tags": tags}]}}))
+        assert bool(refuses(lambda: ribbon.tags_for(config.Config(path), "en-US"))) != fine, tags
 
 # on every device, with any screen and any text, the phone is whole and clear of the headline and the circle
 for s, shapes in ((shots._merged({}), (2622 / 1206., 1334 / 750.)), (shots.for_device(shots._merged({}), "ipad"), (4 / 3., 2266 / 1488.)),

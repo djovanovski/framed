@@ -199,9 +199,28 @@ Use plain screenshots, as PNG files: only the app's screen, without a headline o
   <sub><strong>Hills</strong></sub>
 </p>
 
-`framed panorama` makes one long picture and cuts it into store pictures, so they join up when people swipe. There are two looks. Say which one you want, or ask for both.
+<p align="center">
+  <img src="assets/ribbon.webp" width="880" alt="Five pictures in the third look. One silky band in the app's colours flows through all of them on a pale background, behind large phones. Headlines are large, and on some pictures a part of the screen comes out of the phone."><br>
+  <sub><strong>Ribbon</strong></sub>
+</p>
 
-It also looks in your project for something that is yours. The demo app has a moon, so the moon grows as you swipe. Yours gets something from your own app.
+`framed panorama` makes one long picture and cuts it into store pictures, so they join up when people swipe. There are three looks. Say which one you want, or ask for more than one.
+
+### A set that sells, in five steps
+
+`/framed:viral` makes the ribbon set in this order:
+
+1. The background: one band in your brand colour, through every picture.
+2. Slot 1: your app in one sentence, and proof.
+3. Slot 2: the main function.
+4. Slot 3: the feature people share.
+5. The rest: what other apps don't have.
+
+It fills in what it can from your app and asks you for the rest. Proof is always yours: a real rating, a real number, or a fact it can check. The pictures you already have stay as they are.
+
+### Something of your own
+
+Framed also looks in your project for something that is yours. The demo app has a moon, so the moon grows as you swipe. Yours gets something from your own app.
 
 ## The wide pictures
 
@@ -287,6 +306,7 @@ Only want one thing? Type its command, and steer it with a few words:
 /framed:video no music, no voice
 /framed:app-preview
 /framed:banners
+/framed:viral
 ```
 
 In a few seconds it opens one picture with everything, so you see it before you decide. After your yes, the pictures land in `marketing/screenshots` in that same folder, and the video in `marketing/video`, with the text for your post.
@@ -344,7 +364,7 @@ The agent follows [`SKILL.md`](SKILL.md), and reads a file in [`guide/`](guide) 
 | Folder | What it holds |
 |---|---|
 | `SKILL.md` | what your agent reads first: the rules and the commands |
-| `skills/` | the `/framed:ad`, `/framed:video`, `/framed:app-preview` and `/framed:banners` commands |
+| `skills/` | the `/framed:ad`, `/framed:video`, `/framed:app-preview`, `/framed:banners` and `/framed:viral` commands |
 | `guide/` | the longer parts, read only when needed: pictures, video, banners, screenshots, languages |
 | `bin/framed` and `aso/` | the commands that draw the pictures, make the music and render the videos |
 | `tests/` | the checks, `python3 tests/check.py` |

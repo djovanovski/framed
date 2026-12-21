@@ -17,6 +17,7 @@ This file is the short part. The rest is in `guide/`, next to it. Read only the 
 | The user wants, or you are about to | Read |
 |---|---|
 | Store pictures, iPhone Duo, an app that runs sideways, upload help | `guide/pictures.md` |
+| The five-step set that sells, with the flowing band (`/framed:viral`) | `skills/viral/SKILL.md` |
 | A video, an ad or the App Store's own video (App Preview) | `guide/video.md` |
 | The App Store header or search picture, the Google Play feature graphic | `guide/banners.md` |
 | Open the app and take screenshots | `guide/capture.md` |

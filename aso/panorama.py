@@ -1,14 +1,15 @@
 """One long picture cut into slides: phones and shapes cross the edges, so swiping joins them up.
 
 Same config, captures and headlines as aso/shots.py. Each slide is drawn as its own page that also holds
-its neighbours' phones and shapes, shifted by one picture width. Two looks, `shots.look`:
+its neighbours' phones and shapes, shifted by one picture width. Three looks, `shots.look`:
 
 circles  three layouts take turns, and the headline moves with them: top left, bottom inside a circle, top centre
 hills    one hill in the accent colour runs under all of them; straight phones, headline above and below in turn
+ribbon   a silk band in the app's colour, large phones and headlines: aso/ribbon.py
 """
 import math, os, sys
 
-from . import config, shots
+from . import config, ribbon, shots
 
 # x, w and r in canvas widths, top and y in canvas heights; x is the phone's middle.
 # top, w and r are wishes: place() lowers, narrows or widens them until everything fits.
@@ -163,12 +164,18 @@ def run(cfg, locales, raw_root, out_root):
     if rtl:
         sys.exit("panorama does not do right-to-left languages yet: %s" % ", ".join(rtl))
     th, s["look"] = s["theme"], cfg.get("shots", "look", default="circles")
-    if s["look"] not in LOOKS:
-        sys.exit("shots.look: unknown %s -- known: %s" % (s["look"], ", ".join(LOOKS)))
+    if s["look"] not in list(LOOKS) + ["ribbon"]:
+        sys.exit("shots.look: unknown %s -- known: %s" % (s["look"], ", ".join(list(LOOKS) + ["ribbon"])))
     mixable(th, "framed panorama")
     art = [(cfg.root / os.path.expanduser(p)) for p in config.listed(cfg.get("shots", "art", default=[])) if p]
     missing = [str(p) for p in art if not p.exists()]
     if missing:
         sys.exit("shots.art: missing " + ", ".join(missing))
     uris = [p.resolve().as_uri() for p in art]
-    shots.run(cfg, locales, raw_root, out_root, page=lambda *a: build_html(*a, art=uris), without=["duo"])
+    page = lambda *a: build_html(*a, art=uris)
+    if s["look"] == "ribbon":
+        from . import video         # it imports this file
+        focus = [video.focus_of(x) for x in cfg.get("shots", "slides")]
+        tags = {x: ribbon.tags_for(cfg, x) for x in locales}
+        page = lambda s, locale, *a: ribbon.build_html(s, locale, *a, art=uris, focus=focus, tags=tags[locale])
+    shots.run(cfg, locales, raw_root, out_root, page=page, without=["duo"])
